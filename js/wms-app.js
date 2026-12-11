@@ -93,7 +93,82 @@ function go(pageId) {
   $('#sidebar').classList.remove('open');
   (RENDER[pageId] || (() => {}))();
   window.scrollTo(0, 0);
+  openTab(pageId);
 }
+
+/* ================= 标签页导航（刷新恢复 + 右键关闭） ================= */
+function getTabs() { try { return JSON.parse(localStorage.getItem('wms_tabs')) || []; } catch { return []; } }
+function setTabs(arr) { localStorage.setItem('wms_tabs', JSON.stringify(arr)); }
+function getActiveTab() { return localStorage.getItem('wms_activeTab') || 'dashboard'; }
+function setActiveTab(id) { localStorage.setItem('wms_activeTab', id); }
+
+function openTab(pageId) {
+  const tabs = getTabs();
+  if (!tabs.includes(pageId)) tabs.push(pageId);
+  setTabs(tabs);
+  setActiveTab(pageId);
+  renderTabbar();
+}
+
+function renderTabbar() {
+  const tabs = getTabs(), active = getActiveTab();
+  $('#tabbar').innerHTML = tabs.map(id => {
+    const g = PAGE_NAMES[id];
+    return `<div class="tab ${id === active ? 'active' : ''}" data-page="${id}"
+        onclick="go('${id}')" oncontextmenu="showTabMenu(event,'${id}')" title="左键切换 · 右键菜单">
+        <i class="fa-solid ${id === 'dashboard' ? 'fa-gauge-high' : 'fa-file-lines'}"></i>${esc(g ? g.name : id)}
+        <i class="fa-solid fa-xmark" onclick="event.stopPropagation();closeTab('${id}')"></i>
+      </div>`;
+  }).join('');
+}
+
+function closeTab(pageId) {
+  const tabs = getTabs();
+  const idx = tabs.indexOf(pageId);
+  if (idx === -1) return;
+  const next = tabs.filter(t => t !== pageId);
+  if (!next.length) { setTabs(['dashboard']); setActiveTab('dashboard'); renderTabbar(); go('dashboard'); toast('标签已关闭'); return; }
+  setTabs(next);
+  if (getActiveTab() === pageId) {
+    const newActive = next[Math.max(0, idx - 1)] || next[0];   // 切到相邻标签
+    setActiveTab(newActive);
+    go(newActive);
+  } else {
+    renderTabbar();
+    toast('标签已关闭');
+  }
+}
+
+/* 右键菜单：关闭当前 / 关闭其他 / 关闭全部 */
+function showTabMenu(e, pageId) {
+  e.preventDefault();
+  const menu = $('#tabMenu');
+  menu.innerHTML = `
+    <div class="ctx-item" onclick="closeTab('${pageId}')"><i class="fa-solid fa-xmark"></i>关闭当前标签</div>
+    <div class="ctx-item" onclick="closeOtherTabs('${pageId}')"><i class="fa-solid fa-circle-minus"></i>关闭其他标签</div>
+    <div class="ctx-item" onclick="closeAllTabs()"><i class="fa-solid fa-layer-group"></i>关闭全部标签</div>`;
+  menu.style.left = Math.min(e.clientX, window.innerWidth - 170) + 'px';
+  menu.style.top = Math.min(e.clientY, window.innerHeight - 130) + 'px';
+  menu.classList.add('show');
+}
+function closeOtherTabs(pageId) {
+  hideTabMenu();
+  setTabs([pageId]);
+  setActiveTab(pageId);
+  renderTabbar();
+  go(pageId);
+  toast('已关闭其他标签');
+}
+function closeAllTabs() {
+  hideTabMenu();
+  setTabs(['dashboard']);
+  setActiveTab('dashboard');
+  renderTabbar();
+  go('dashboard');
+  toast('已关闭全部标签');
+}
+function hideTabMenu() { $('#tabMenu').classList.remove('show'); }
+document.addEventListener('click', hideTabMenu);
 
 function fillWoSelect(sel) {
   const el = $(sel);
@@ -129,7 +204,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 $('#btnReset').addEventListener('click', () => {
   if (!confirm('将清空所有数据并恢复种子数据，确定？')) return;
   ['wo', 'bom', 'pick', 'issue', 'ret', 'batch', 'sin', 'sout', 'wh', 'line', 'mat', 'dept'].forEach(k => localStorage.removeItem('wms_' + k));
-  seed(); localStorage.setItem('wms_seedVer', SEED_VER); go('wo-query'); toast('种子数据已重置');
+  seed(); localStorage.setItem('wms_seedVer', SEED_VER); go('dashboard'); toast('种子数据已重置');
 });
 $('#menuBtn').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
 
@@ -142,5 +217,15 @@ if (localStorage.getItem('wms_seedVer') !== SEED_VER) {
   seed();
   localStorage.setItem('wms_seedVer', SEED_VER);
 }
-go('wo-query');
+renderTabbar();
+/* 刷新后恢复上次浏览的标签页（无记录默认回经营工作台） */
+(function restoreTabs() {
+  let tabs = getTabs();
+  if (!tabs.length) tabs = ['dashboard'];
+  setTabs(tabs);
+  let active = getActiveTab();
+  if (!tabs.includes(active)) active = 'dashboard';
+  setActiveTab(active);
+  go(active);
+})();
 
