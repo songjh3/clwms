@@ -16,6 +16,7 @@
 ```
 /
 ├── index.html               # 主入口（侧边栏 8 组 18 页 + 顶部导航 + 标签页 + 内容区）
+├── design-system.html       # 设计规范系统（living style guide）：色彩/字体/间距/组件库/响应式/无障碍
 ├── README.md                # 本文件
 ├── smoke-test.js            # 冒烟测试（node smoke-test.js，DOM stub 环境验证 seed/调拨/盘点/日志）
 ├── css/

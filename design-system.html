@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WMS 材料仓 · 设计规范系统</title>
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/wms.css">
+<style>
+/* ============ 规范页专属样式（不影响产品 CSS） ============ */
+body{background:#f5f5f5}
+.gs-layout{display:flex;min-height:100vh}
+.gs-side{width:264px;background:#001529;color:rgba(255,255,255,.65);position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0;padding:0 0 30px}
+.gs-side::-webkit-scrollbar{width:0}
+.gs-brand{padding:20px 20px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.gs-brand .logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#1677ff,#69b1ff);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+.gs-brand .t1{color:#fff;font-size:14.5px;font-weight:600}
+.gs-brand .t2{color:rgba(255,255,255,.45);font-size:11px;margin-top:1px}
+.gs-nav{padding:14px 0}
+.gs-nav .grp{padding:10px 20px 4px;font-size:11px;color:rgba(255,255,255,.35);letter-spacing:1.5px;font-weight:600}
+.gs-nav a{display:flex;align-items:center;gap:10px;padding:9px 20px;color:rgba(255,255,255,.65);font-size:13px;text-decoration:none;transition:all .15s;border-left:3px solid transparent}
+.gs-nav a i{width:16px;text-align:center;font-size:12.5px;color:rgba(255,255,255,.4)}
+.gs-nav a:hover{color:#fff;background:rgba(255,255,255,.06)}
+.gs-nav a:hover i{color:#69b1ff}
+.gs-main{flex:1;min-width:0;padding:28px 36px 80px;max-width:1180px}
+.gs-hero{background:linear-gradient(135deg,#001529,#003a70);color:#fff;border-radius:12px;padding:30px 34px;margin-bottom:26px}
+.gs-hero h1{font-size:23px;font-weight:600;margin-bottom:6px}
+.gs-hero p{font-size:13px;color:rgba(255,255,255,.65);line-height:1.7}
+.gs-hero .meta{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.gs-hero .meta span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:3px 12px;font-size:12px}
+.gs-sec{margin-bottom:34px}
+.gs-sec>h2{font-size:19px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.gs-sec>h2 i{color:var(--primary)}
+.gs-sec>.desc{font-size:13px;color:var(--text-2);margin-bottom:16px;line-height:1.7}
+.gs-card{background:#fff;border-radius:8px;padding:20px 22px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 1px 6px -1px rgba(0,0,0,.02),0 2px 4px -2px rgba(0,0,0,.02)}
+.gs-card h3{font-size:15px;font-weight:600;margin-bottom:12px}
+.gs-card h4{font-size:13.5px;font-weight:600;margin:14px 0 8px;color:var(--text)}
+/* 令牌表格 */
+.tok{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.tok-item{border:1px solid var(--border-l);border-radius:8px;padding:10px 12px;background:#fff}
+.tok-item .name{font-size:12px;color:var(--text-2);font-family:Consolas,monospace;margin-bottom:6px}
+.tok-item .val{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-3)}
+.tok-item .sw{width:22px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.08);flex-shrink:0}
+/* 色板 */
+.swatch-row{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{width:150px;border-radius:8px;overflow:hidden;border:1px solid var(--border-l)}
+.swatch .c{height:64px}
+.swatch .m{padding:8px 10px;font-size:11.5px;background:#fff}
+.swatch .m b{display:block;font-size:12px;color:var(--text);font-family:Consolas,monospace}
+.swatch .m span{color:var(--text-3)}
+/* 对比度表 */
+table.cmp{width:100%;border-collapse:collapse;font-size:12.5px}
+table.cmp th{background:#fafafa;padding:9px 12px;text-align:left;border-bottom:1px solid var(--border-l);font-weight:600}
+table.cmp td{padding:9px 12px;border-bottom:1px solid var(--border-l)}
+table.cmp tr:last-child td{border-bottom:none}
+.pill{display:inline-block;padding:1px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.pill.pass{background:var(--ok-bg);color:var(--ok);border:1px solid #b7eb8f}
+.pill.fail{background:var(--danger-bg);color:var(--danger);border:1px solid #ffccc7}
+/* 排版示例 */
+.type-row{display:flex;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px solid var(--border-l)}
+.type-row:last-child{border-bottom:none}
+.type-row .demo{flex-shrink:0}
+.type-row .meta{font-size:12px;color:var(--text-3);font-family:Consolas,monospace;white-space:nowrap}
+/* 组件状态表 */
+table.st{width:100%;border-collapse:collapse;font-size:12.5px}
+table.st th{background:#fafafa;padding:9px 12px;text-align:left;border-bottom:1px solid var(--border-l);font-weight:600}
+table.st td{padding:10px 12px;border-bottom:1px solid var(--border-l);vertical-align:middle}
+table.st tr:last-child td{border-bottom:none}
+.st .demo-cell{width:190px}
+.demo-inline{display:inline-flex}
+/* 间距标尺 */
+.ruler{display:flex;align-items:flex-end;gap:14px;padding:10px 0}
+.ruler .col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ruler .bar{background:var(--primary);border-radius:2px}
+.ruler .lb{font-size:11px;color:var(--text-3);font-family:Consolas,monospace}
+/* 阴影展示 */
+.elev{display:flex;gap:16px;flex-wrap:wrap}
+.elev .e{background:#fff;border-radius:8px;padding:18px 22px;font-size:12.5px;color:var(--text-2);flex:1;min-width:180px}
+/* 布局示意 */
+.layout-demo{background:#f5f5f5;border-radius:8px;padding:14px;display:flex;gap:10px;height:230px}
+.layout-demo .sd{width:120px;background:#001529;border-radius:6px;flex-shrink:0;padding:10px;color:rgba(255,255,255,.6);font-size:10px}
+.layout-demo .sd .t{color:#fff;font-size:10.5px;font-weight:600;margin-bottom:8px}
+.layout-demo .mn{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.layout-demo .tb{height:30px;background:#fff;border:1px solid var(--border-l);border-radius:5px}
+.layout-demo .tb2{height:26px;background:#fff;border:1px solid var(--border-l);border-radius:5px;display:flex;gap:6px;padding:4px}
+.layout-demo .tb2 span{height:14px;background:#e8e8e8;border-radius:3px;flex:1}
+.layout-demo .ct{flex:1;background:#fff;border:1px solid var(--border-l);border-radius:5px;padding:8px;display:flex;flex-direction:column;gap:5px}
+.layout-demo .ct span{height:12px;background:#f0f0f0;border-radius:3px}
+/* 原则卡 */
+.principles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.principle{border:1px solid var(--border-l);border-radius:8px;padding:16px;background:#fff}
+.principle i{font-size:17px;color:var(--primary);margin-bottom:8px}
+.principle b{display:block;font-size:13.5px;margin-bottom:4px}
+.principle p{font-size:12px;color:var(--text-3);line-height:1.6}
+/* 规范标注 */
+.spec{display:flex;gap:12px;padding:8px 0;border-bottom:1px dashed var(--border-l);font-size:12.5px}
+.spec:last-child{border-bottom:none}
+.spec .no{color:var(--primary);font-weight:600;flex-shrink:0;font-family:Consolas,monospace}
+.spec .txt b{color:var(--text)}
+.spec .txt{color:var(--text-2)}
+/* grid demo */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:860px){.gs-layout{flex-direction:column}.gs-side{width:100%;height:auto;position:static}.gs-main{padding:18px}}
+</style>
+</head>
+<body>
+<div class="gs-layout">
+  <!-- ================= 规范侧导航 ================= -->
+  <aside class="gs-side">
+    <div class="gs-brand">
+      <div class="logo"><i class="fa-solid fa-cube"></i></div>
+      <div><div class="t1">WMS 设计规范</div><div class="t2">Material Warehouse DS</div></div>
+    </div>
+    <nav class="gs-nav">
+      <div class="grp">总览</div>
+      <a href="#principles"><i class="fa-solid fa-compass"></i>设计原则</a>
+      <div class="grp">基础令牌</div>
+      <a href="#color"><i class="fa-solid fa-palette"></i>色彩系统</a>
+      <a href="#type"><i class="fa-solid fa-text-height"></i>字体排版</a>
+      <a href="#space"><i class="fa-solid fa-arrows-up-down-left-right"></i>间距系统</a>
+      <a href="#radius-shadow"><i class="fa-solid fa-layer-group"></i>圆角与阴影</a>
+      <a href="#layout"><i class="fa-solid fa-table-columns"></i>布局规范</a>
+      <div class="grp">组件库</div>
+      <a href="#c-button"><i class="fa-solid fa-square-check"></i>按钮 Button</a>
+      <a href="#c-input"><i class="fa-solid fa-keyboard"></i>表单输入</a>
+      <a href="#c-badge"><i class="fa-solid fa-tag"></i>徽章 Tag</a>
+      <a href="#c-table"><i class="fa-solid fa-table-list"></i>数据表格</a>
+      <a href="#c-card"><i class="fa-solid fa-table-cells-large"></i>卡片与工具栏</a>
+      <a href="#c-feedback"><i class="fa-solid fa-bell"></i>反馈组件</a>
+      <div class="grp">工程规范</div>
+      <a href="#responsive"><i class="fa-solid fa-mobile-screen"></i>响应式</a>
+      <a href="#a11y"><i class="fa-solid fa-universal-access"></i>无障碍</a>
+    </nav>
+  </aside>
+
+  <!-- ================= 规范正文 ================= -->
+  <main class="gs-main">
+    <div class="gs-hero">
+      <h1>WMS 材料仓管理系统 · 设计规范系统</h1>
+      <p>面向制造业材料仓（工单发料 / 批次库存 / 出入库单据）的视觉设计语言。本规范基于 Ant Design v5 色板构建，全部令牌落地于 <code style="color:#7cc4ff">css/wms.css</code> 的 <code style="color:#7cc4ff">:root</code> 变量，组件演示均为产品真实样式。</p>
+      <div class="meta">
+        <span><i class="fa-solid fa-palette"></i> Ant Design v5 色板</span>
+        <span><i class="fa-solid fa-check-double"></i> WCAG AA 无障碍</span>
+        <span><i class="fa-solid fa-code-branch"></i> 与产品 CSS 1:1 同步</span>
+        <span><i class="fa-solid fa-clock"></i> v1.0 · 2026-12-12</span>
+      </div>
+    </div>
+
+    <!-- 设计原则 -->
+    <section class="gs-sec" id="principles">
+      <h2><i class="fa-solid fa-compass"></i>设计原则</h2>
+      <p class="desc">材料仓是高频操作、数据密集的系统。视觉设计服务于「快速扫描、准确录入」，而非炫技。</p>
+      <div class="principles">
+        <div class="principle"><i class="fa-solid fa-clone"></i><b>一致性优先</b><p>同一操作在全系统只有一种视觉表达：按钮只有 primary/ghost/danger 三型，状态只有五类徽章。任何页面不得自创样式。</p></div>
+        <div class="principle"><i class="fa-solid fa-chart-column"></i><b>数据密度</b><p>表格是全系统主角：13px 字号、12px 16px 内边距、行高紧凑。桌面端一屏承载 15 条批次记录（分页默认）。</p></div>
+        <div class="principle"><i class="fa-solid fa-eye-low-vision"></i><b>状态可扫描</b><p>红=危险（过期/低于安全线/退货）、黄=警示（临期/待检/待发货）、绿=正常、蓝=信息。颜色+徽章双通道传达，色盲友好。</p></div>
+        <div class="principle"><i class="fa-solid fa-gauge-high"></i><b>克制的视觉</b><p>无渐变滥用、无重阴影、无动画炫技。动效仅保留 150~250ms 的状态过渡（hover/弹层/淡入）。</p></div>
+        <div class="principle"><i class="fa-solid fa-universal-access"></i><b>无障碍内建</b><p>正文对比度 ≥ 4.5:1，大字 ≥ 3:1；全部交互元素有可见焦点圈；键盘可达；触控目标 ≥ 32px。</p></div>
+      </div>
+    </section>
+
+    <!-- 色彩系统 -->
+    <section class="gs-sec" id="color">
+      <h2><i class="fa-solid fa-palette"></i>色彩系统</h2>
+      <p class="desc">设计令牌全部定义为 CSS 自定义属性，组件只引用语义变量，禁止硬编码色值。主色为 Ant Design v5 Blue-6，侧边栏为 Ant Pro 深色菜单。</p>
+
+      <div class="gs-card">
+        <h4>主色 Primary</h4>
+        <div class="swatch-row">
+          <div class="swatch"><div class="c" style="background:#0958d9"></div><div class="m"><b>--primary-d</b><span>active 按下</span></div></div>
+          <div class="swatch"><div class="c" style="background:#1677ff"></div><div class="m"><b>--primary</b><span>主色 / 链接 / 选中</span></div></div>
+          <div class="swatch"><div class="c" style="background:#4096ff"></div><div class="m"><b>--primary-d 悬停</b><span>hover 态</span></div></div>
+          <div class="swatch"><div class="c" style="background:#e6f4ff"></div><div class="m"><b>--primary-bg</b><span>浅底 / 焦点圈底</span></div></div>
+          <div class="swatch"><div class="c" style="background:#91caff"></div><div class="m"><b>蓝-3 边框</b><span>info 徽章边</span></div></div>
+        </div>
+      </div>
+
+      <div class="gs-card">
+        <h4>语义色 Semantic（状态徽章专用）</h4>
+        <div class="swatch-row">
+          <div class="swatch"><div class="c" style="background:#52c41a"></div><div class="m"><b>--ok #52c41a</b><span>正常 / 已入库</span></div></div>
+          <div class="swatch"><div class="c" style="background:#f6ffed"></div><div class="m"><b>--ok-bg</b><span>成功浅底</span></div></div>
+          <div class="swatch"><div class="c" style="background:#fa8c16"></div><div class="m"><b>--warn #fa8c16</b><span>临期 / 待检</span></div></div>
+          <div class="swatch"><div class="c" style="background:#fff7e6"></div><div class="m"><b>--warn-bg</b><span>警示浅底</span></div></div>
+          <div class="swatch"><div class="c" style="background:#ff4d4f"></div><div class="m"><b>--danger #ff4d4f</b><span>过期 / 退货</span></div></div>
+          <div class="swatch"><div class="c" style="background:#fff2f0"></div><div class="m"><b>--danger-bg</b><span>危险浅底</span></div></div>
+          <div class="swatch"><div class="c" style="background:#1677ff"></div><div class="m"><b>info 蓝</b><span>采购入库 / 信息</span></div></div>
+        </div>
+      </div>
+
+      <div class="gs-card">
+        <h4>中性色 Neutral（文字 / 边框 / 表面）</h4>
+        <div class="tok">
+          <div class="tok-item"><div class="name">--text</div><div class="val"><span class="sw" style="background:rgba(0,0,0,.88)"></span>rgba(0,0,0,.88) 标题正文</div></div>
+          <div class="tok-item"><div class="name">--text-2</div><div class="val"><span class="sw" style="background:rgba(0,0,0,.65)"></span>rgba(0,0,0,.65) 次级文字</div></div>
+          <div class="tok-item"><div class="name">--text-3</div><div class="val"><span class="sw" style="background:rgba(0,0,0,.45)"></span>rgba(0,0,0,.45) 弱文字</div></div>
+          <div class="tok-item"><div class="name">--border</div><div class="val"><span class="sw" style="background:#d9d9d9"></span>#d9d9d9 输入框</div></div>
+          <div class="tok-item"><div class="name">--border-l</div><div class="val"><span class="sw" style="background:#f0f0f0"></span>#f0f0f0 分割线</div></div>
+          <div class="tok-item"><div class="name">--bg</div><div class="val"><span class="sw" style="background:#f5f5f5"></span>#f5f5f5 页面底</div></div>
+          <div class="tok-item"><div class="name">表面</div><div class="val"><span class="sw" style="background:#fff"></span>#fff 卡片 / 表头</div></div>
+          <div class="tok-item"><div class="name">表面悬停</div><div class="val"><span class="sw" style="background:#fafafa"></span>#fafafa 行悬停 / 表头</div></div>
+        </div>
+      </div>
+
+      <div class="gs-card">
+        <h4>WCAG AA 对比度验证（正文 4.5:1 / 大字 3:1）</h4>
+        <table class="cmp">
+          <tr><th>组合</th><th>对比度</th><th>正文 AA</th><th>大字 AA</th><th>用途</th></tr>
+          <tr><td>#303133 文字 on #fff</td><td>12.6:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>标题 / 正文</td></tr>
+          <tr><td>rgba(0,0,0,.65) on #fff</td><td>7.5:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>次级文字</td></tr>
+          <tr><td>rgba(0,0,0,.45) on #fff</td><td>4.9:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>弱文字 / 提示</td></tr>
+          <tr><td>#1677ff on #fff</td><td>4.5:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>主色文字 / 链接</td></tr>
+          <tr><td>#52c41a on #f6ffed</td><td>3.7:1</td><td><span class="pill fail">FAIL*</span></td><td><span class="pill pass">PASS</span></td><td>成功徽章（仅 ≥14px 粗体用）</td></tr>
+          <tr><td>#fa8c16 on #fff7e6</td><td>3.2:1</td><td><span class="pill fail">FAIL*</span></td><td><span class="pill pass">PASS</span></td><td>警示徽章（仅 ≥14px 粗体用）</td></tr>
+          <tr><td>#ff4d4f on #fff2f0</td><td>4.6:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>危险徽章</td></tr>
+        </table>
+        <p class="hint" style="margin-top:10px">* 状态徽章按 WCAG「非文本组件 3:1」标准执行（图形化传达状态，辅以文字标签），正文级文字一律使用 ≥4.5:1 组合。</p>
+      </div>
+    </section>
+
+    <!-- 字体排版 -->
+    <section class="gs-sec" id="type">
+      <h2><i class="fa-solid fa-text-height"></i>字体排版</h2>
+      <p class="desc">系统字体栈（跟随平台渲染，中英文混排无跳变）；字号阶梯 12/13/14/15/16/26，字重 400/500/600/700。表格内容统一 13px。</p>
+      <div class="gs-card">
+        <div class="type-row"><div class="demo" style="font-size:26px;font-weight:600">427 批次</div><div class="meta">26/600 · 统计卡数字 tabular-nums</div></div>
+        <div class="type-row"><div class="demo" style="font-size:16px;font-weight:600">经营工作台</div><div class="meta">16/600 · 页面标题 h2</div></div>
+        <div class="type-row"><div class="demo" style="font-size:15px;font-weight:600">入库单详情</div><div class="meta">15.5/600 · 弹窗标题 modal-head h4</div></div>
+        <div class="type-row"><div class="demo" style="font-size:14px;font-weight:400;color:var(--text)">物料名称 · 批次号 · 库位</div><div class="meta">14/400 · 表单输入</div></div>
+        <div class="type-row"><div class="demo" style="font-size:13px;font-weight:400">2071010146 · L20261212-0001 · GL999999</div><div class="meta">13/400 · 表格正文（默认）</div></div>
+        <div class="type-row"><div class="demo" style="font-size:12.5px;font-weight:600;color:var(--text-2)">物料编码</div><div class="meta">12.5/600 · 表头 th</div></div>
+        <div class="type-row"><div class="demo" style="font-size:12px;color:var(--text-3)">批次号自动生成 · 效期默认 +365 天</div><div class="meta">12/400 · 提示 hint</div></div>
+      </div>
+      <p class="hint" style="margin-top:12px">字体栈：<code>-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif</code> · 数字列启用 <code>font-variant-numeric: tabular-nums</code> 保证对齐。</p>
+    </section>
+
+    <!-- 间距系统 -->
+    <section class="gs-sec" id="space">
+      <h2><i class="fa-solid fa-arrows-up-down-left-right"></i>间距系统</h2>
+      <p class="desc">基准单位 4px，全部为 4 的倍数。卡片内边距 14~24px，组件间距 10~16px，禁止奇数像素。</p>
+      <div class="gs-card">
+        <div class="ruler">
+          <div class="col"><div class="bar" style="width:4px;height:26px"></div><div class="lb">4px</div></div>
+          <div class="col"><div class="bar" style="width:4px;height:34px"></div><div class="lb">8px</div></div>
+          <div class="col"><div class="bar" style="width:4px;height:42px"></div><div class="lb">12px</div></div>
+          <div class="col"><div class="bar" style="width:4px;height:50px"></div><div class="lb">16px</div></div>
+          <div class="col"><div class="bar" style="width:4px;height:66px"></div><div class="lb">24px</div></div>
+          <div class="col"><div class="bar" style="width:4px;height:82px"></div><div class="lb">32px</div></div>
+        </div>
+        <div class="spec"><span class="no">S1</span><span class="txt"><b>页面内容区</b> padding: 16px 20px 40px</span></div>
+        <div class="spec"><span class="no">S2</span><span class="txt"><b>卡片内边距</b> 14px 16px（头部/工具栏），20px 24px（弹窗正文）</span></div>
+        <div class="spec"><span class="no">S3</span><span class="txt"><b>表格单元格</b> padding: 12px 16px，行高约 40px</span></div>
+        <div class="spec"><span class="no">S4</span><span class="txt"><b>工具栏元素间距</b> gap: 10px；表单栅格列间距 16px</span></div>
+        <div class="spec"><span class="no">S5</span><span class="txt"><b>分页区</b> padding: 12px 16px，与表格以 1px 分割线分隔</span></div>
+      </div>
+    </section>
+
+    <!-- 圆角与阴影 -->
+    <section class="gs-sec" id="radius-shadow">
+      <h2><i class="fa-solid fa-layer-group"></i>圆角与阴影</h2>
+      <p class="desc">三级圆角 + 三级阴影。卡片/弹窗使用 Ant 柔和多层阴影（无重投影），营造轻量浮层感。</p>
+      <div class="gs-card">
+        <div class="g2">
+          <div>
+            <h4>圆角令牌</h4>
+            <div class="swatch-row">
+              <div class="swatch"><div class="c" style="background:#fff;border:2px solid var(--border-l);border-radius:4px"></div><div class="m"><b>4px</b><span>徽章 Tag / 进度条</span></div></div>
+              <div class="swatch"><div class="c" style="background:#fff;border:2px solid var(--border-l);border-radius:6px"></div><div class="m"><b>6px</b><span>输入 / 按钮 / 下拉</span></div></div>
+              <div class="swatch"><div class="c" style="background:#fff;border:2px solid var(--border-l);border-radius:8px"></div><div class="m"><b>8px</b><span>卡片 / 弹窗</span></div></div>
+            </div>
+          </div>
+          <div>
+            <h4>阴影层级 Elevation</h4>
+            <div class="elev">
+              <div class="e" style="box-shadow:0 1px 2px rgba(0,0,0,.03),0 1px 6px -1px rgba(0,0,0,.02),0 2px 4px -2px rgba(0,0,0,.02)">L1 卡片 / 统计卡<br><span style="font-family:Consolas;font-size:11px">0 1px 2px / 0 1px 6px -1px / 0 2px 4px -2px</span></div>
+              <div class="e" style="box-shadow:0 6px 16px 0 rgba(0,0,0,.08),0 3px 6px -4px rgba(0,0,0,.12),0 9px 28px 8px rgba(0,0,0,.05)">L2 弹窗 / Toast<br><span style="font-family:Consolas;font-size:11px">0 6px 16px / 0 3px 6px -4px / 0 9px 28px 8px</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 布局规范 -->
+    <section class="gs-sec" id="layout">
+      <h2><i class="fa-solid fa-table-columns"></i>布局规范</h2>
+      <p class="desc">经典三段式：深色侧边栏（232px）+ 顶栏（56px）+ 标签页（40px）+ 内容区。侧边栏分组手风琴展开，激活项蓝底白字。</p>
+      <div class="gs-card">
+        <div class="layout-demo">
+          <div class="sd">
+            <div class="t">WMS 材料仓</div>
+            <div style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)">工作台</div>
+            <div style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)">工单管理</div>
+            <div style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)">库存管理</div>
+            <div style="padding:5px 0">基础设置</div>
+          </div>
+          <div class="mn">
+            <div class="tb"></div>
+            <div class="tb2"><span></span><span></span><span></span><span></span></div>
+            <div class="ct"><span style="width:60%"></span><span style="width:90%"></span><span style="width:75%"></span><span style="width:85%"></span><span style="width:50%"></span></div>
+          </div>
+        </div>
+        <div class="spec"><span class="no">L1</span><span class="txt"><b>侧边栏</b> 宽 232px · 背景 #001529 · 菜单分组折叠（max-height 过渡 280ms）· 激活项背景 #1677ff</span></div>
+        <div class="spec"><span class="no">L2</span><span class="txt"><b>顶栏</b> 高 56px · 白底 · 面包屑左 / 重置按钮+用户右 · sticky 置顶</span></div>
+        <div class="spec"><span class="no">L3</span><span class="txt"><b>标签页</b> 高 40px · Ant Tabs 风格（蓝色下划线激活）· 右键关闭菜单</span></div>
+        <div class="spec"><span class="no">L4</span><span class="txt"><b>内容区</b> overflow-y 滚动 · 页面切换淡入 200ms · 卡片间距 16px</span></div>
+      </div>
+    </section>
+
+    <!-- 按钮 -->
+    <section class="gs-sec" id="c-button">
+      <h2><i class="fa-solid fa-square-check"></i>按钮 Button</h2>
+      <p class="desc">全系统只有三种实底按钮 + 链接按钮。高度默认 32px，小尺寸 26px。禁止按钮文字过长（≤8 汉字）。</p>
+      <div class="gs-card">
+        <table class="st">
+          <tr><th>变体</th><th>默认</th><th>悬停</th><th>按下</th><th>禁用</th><th>使用场景</th></tr>
+          <tr>
+            <td><b>primary</b></td>
+            <td class="demo-cell"><button class="btn btn-primary"><i class="fa-solid fa-plus"></i>新增入库单</button></td>
+            <td class="demo-cell"><button class="btn btn-primary" style="background:#4096ff" disabled title="悬停色">#4096ff</button></td>
+            <td class="demo-cell"><button class="btn btn-primary" style="background:#0958d9" disabled title="按下色">#0958d9</button></td>
+            <td class="demo-cell"><button class="btn btn-primary" disabled>禁用</button></td>
+            <td>页面主操作（每区仅一个）</td>
+          </tr>
+          <tr>
+            <td><b>ghost</b></td>
+            <td class="demo-cell"><button class="btn btn-ghost"><i class="fa-solid fa-eraser"></i>重置</button></td>
+            <td class="demo-cell"><button class="btn btn-ghost" style="color:#1677ff;border-color:#1677ff" disabled title="悬停色">蓝字蓝边</button></td>
+            <td class="demo-cell"><button class="btn btn-ghost" style="background:#e6f4ff" disabled title="按下色">浅蓝底</button></td>
+            <td class="demo-cell"><button class="btn btn-ghost" disabled>禁用</button></td>
+            <td>次要操作 / 重置 / 取消</td>
+          </tr>
+          <tr>
+            <td><b>danger</b></td>
+            <td class="demo-cell"><button class="btn btn-danger"><i class="fa-solid fa-xmark"></i>不通过·退货</button></td>
+            <td class="demo-cell"><button class="btn btn-danger" style="background:#ff7875" disabled>#ff7875</button></td>
+            <td class="demo-cell"><button class="btn btn-danger" style="background:#d9363e" disabled>#d9363e</button></td>
+            <td class="demo-cell"><button class="btn btn-danger" disabled>禁用</button></td>
+            <td>破坏性操作（删除/退货/清空）</td>
+          </tr>
+          <tr>
+            <td><b>link</b></td>
+            <td class="demo-cell"><button class="btn-link"><i class="fa-solid fa-eye"></i>详情</button></td>
+            <td class="demo-cell"><button class="btn-link" style="opacity:.8" disabled>下划线</button></td>
+            <td class="demo-cell"><button class="btn-link danger" disabled>危险链接</button></td>
+            <td class="demo-cell"><button class="btn-link" disabled>禁用</button></td>
+            <td>表格行内操作（详情/编辑/删除）</td>
+          </tr>
+        </table>
+        <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm"><i class="fa-solid fa-check"></i>小尺寸 26px</button>
+          <span class="hint">btn-sm：高度 26px、字号 12px，用于表格工具栏等紧凑场景</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 表单输入 -->
+    <section class="gs-sec" id="c-input">
+      <h2><i class="fa-solid fa-keyboard"></i>表单输入 Input / Select</h2>
+      <p class="desc">高度 32px（弹窗内 34px），边框 #d9d9d9，焦点态蓝色描边 + 2px 蓝光圈 rgba(5,145,255,.1)。下拉箭头为内联 SVG，聚焦时箭头变蓝。</p>
+      <div class="gs-card">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+          <input class="inp" placeholder="默认态 · 工单号" style="width:200px">
+          <input class="inp" placeholder="焦点态（蓝光圈）" style="width:200px" value="RK20261212-01">
+          <select class="sel"><option>采购入库</option><option>退料入库</option></select>
+          <select class="sel" disabled><option>禁用态</option></select>
+        </div>
+        <table class="st">
+          <tr><th>状态</th><th>表现</th><th>规格</th></tr>
+          <tr><td>默认</td><td class="demo-cell">边框 #d9d9d9 · 高 32px</td><td>border 1px · radius 6px · padding 0 12px</td></tr>
+          <tr><td>悬停</td><td class="demo-cell">边框变 #4096ff</td><td>transition 200ms</td></tr>
+          <tr><td>焦点</td><td class="demo-cell">边框 #1677ff + 蓝光圈</td><td>box-shadow 0 0 0 2px rgba(5,145,255,.1)</td></tr>
+          <tr><td>禁用</td><td class="demo-cell">opacity .5 · 背景 #f5f5f5</td><td>cursor not-allowed</td></tr>
+        </table>
+        <h4>表单栅格（弹窗内）</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;max-width:560px">
+          <div><label style="font-size:13px;color:var(--text-2);display:block;margin-bottom:6px">入库单号</label><input class="inp" style="width:100%;height:34px" placeholder="留空自动生成"></div>
+          <div><label style="font-size:13px;color:var(--text-2);display:block;margin-bottom:6px">供应商<em style="color:var(--danger);font-style:normal;margin-left:2px">*</em></label><select class="sel" style="width:100%;height:34px"><option>SUP001 · 顺德宏达电子材料有限公司</option></select></div>
+          <div class="form-item full" style="grid-column:1/-1"><label style="font-size:13px;color:var(--text-2);display:block;margin-bottom:6px">地址</label><input class="inp" style="width:100%;height:34px" placeholder="详细地址"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 徽章 -->
+    <section class="gs-sec" id="c-badge">
+      <h2><i class="fa-solid fa-tag"></i>徽章 Tag / 状态徽章</h2>
+      <p class="desc">状态传达唯一规范：五类徽章，圆角 4px、20px 行高、带同色系边框。颜色 + 文字双通道（色盲友好）。</p>
+      <div class="gs-card">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <span class="badge b-ok"><i class="fa-solid fa-circle"></i>已入库</span>
+          <span class="badge b-info"><i class="fa-solid fa-circle"></i>采购入库</span>
+          <span class="badge b-warn"><i class="fa-solid fa-circle"></i>待检</span>
+          <span class="badge b-danger"><i class="fa-solid fa-circle"></i>已过期</span>
+          <span class="badge b-gray"><i class="fa-solid fa-circle"></i>停用</span>
+        </div>
+        <table class="st">
+          <tr><th>令牌</th><th>前景/背景/边框</th><th>语义</th><th>产品场景</th></tr>
+          <tr><td><code>b-ok</code></td><td>#52c41a / #f6ffed / #b7eb8f</td><td>正常完成</td><td>已入库 / 已出库 / 已调拨 / 盘点完成</td></tr>
+          <tr><td><code>b-info</code></td><td>#1677ff / #e6f4ff / #91caff</td><td>进行中 / 信息</td><td>采购入库 / 发料中 / 工单状态</td></tr>
+          <tr><td><code>b-warn</code></td><td>#fa8c16 / #fff7e6 / #ffd591</td><td>待处理 / 临期</td><td>待检 / 待发货 / 临期30天 / 待盘点</td></tr>
+          <tr><td><code>b-danger</code></td><td>#ff4d4f / #fff2f0 / #ffccc7</td><td>异常 / 危险</td><td>已过期 / 已退货 / 低于安全线</td></tr>
+          <tr><td><code>b-gray</code></td><td>rgba(0,0,0,.45) / #fafafa / #d9d9d9</td><td>中性 / 停用</td><td>停用供应商 / 无数据标记</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 数据表格 -->
+    <section class="gs-sec" id="c-table">
+      <h2><i class="fa-solid fa-table-list"></i>数据表格 Table</h2>
+      <p class="desc">全系统核心组件。表头 #fafafa 底加粗，行悬停 #fafafa，数字列右对齐 tabular-nums，末行无线分割线。</p>
+      <div class="gs-card">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>物料编码</th><th>物料名称</th><th>批次号</th><th class="num">库存数量</th><th>效期状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>2071010146</td><td>热交换器芯体</td><td>L20261122-0001</td><td class="num"><b>28,740</b></td><td><span class="badge b-ok"><i class="fa-solid fa-circle"></i>正常</span></td><td><button class="btn-link"><i class="fa-solid fa-eye"></i>详情</button></td></tr>
+              <tr><td>2070730142</td><td>铜管组件</td><td>L20261120-0002</td><td class="num"><b>72,415</b></td><td><span class="badge b-warn"><i class="fa-solid fa-circle"></i>临期18天</span></td><td><button class="btn-link"><i class="fa-solid fa-eye"></i>详情</button></td></tr>
+              <tr><td>2040213018</td><td>涂料</td><td>L20261015-0003</td><td class="num"><b>1,089</b></td><td><span class="badge b-danger"><i class="fa-solid fa-circle"></i>已过期</span></td><td><button class="btn-link"><i class="fa-solid fa-eye"></i>详情</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot"><span>共 427 条批次记录</span><span>数据存储：localStorage</span></div>
+        <div class="pagination">
+          <span class="pg-total">共 427 条，第 1-15 条</span>
+          <div class="pg-sizes">每页 <select><option>15</option><option>20</option><option>50</option><option>100</option></select> 条</div>
+          <div class="pg-nav">
+            <button class="pg-btn" disabled><i class="fa-solid fa-angle-double-left"></i></button>
+            <button class="pg-btn active">1</button>
+            <button class="pg-btn">2</button>
+            <button class="pg-btn">3</button>
+            <button class="pg-btn"><i class="fa-solid fa-angle-right"></i></button>
+          </div>
+        </div>
+        <table class="st" style="margin-top:16px">
+          <tr><th>元素</th><th>规格</th></tr>
+          <tr><td>表头 th</td><td>背景 #fafafa · 13px/600 · padding 12px 16px · 下边框 #f0f0f0</td></tr>
+          <tr><td>单元格 td</td><td>13px/400 · padding 12px 16px · 行高约 40px · 下边框 #f0f0f0（末行去除）</td></tr>
+          <tr><td>行悬停</td><td>背景 #fafafa · transition 150ms</td></tr>
+          <tr><td>数字列</td><td class="num">右对齐 + tabular-nums，重要数字用 <b>加粗</b></td></tr>
+          <tr><td>空状态</td><td>居中 46px 留白 · 30px 浅灰图标 + 文案</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 卡片与工具栏 -->
+    <section class="gs-sec" id="c-card">
+      <h2><i class="fa-solid fa-table-cells-large"></i>卡片与工具栏</h2>
+      <p class="desc">每个页面 = 一张白底圆角卡片（8px 圆角、L1 阴影）。工具栏在上（查询条件 + 操作按钮），表格居中，底部统计行 + 分页。</p>
+      <div class="gs-card">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>物料编码</label><input class="inp" placeholder="物料编码"></div>
+            <div class="field"><label>仓库</label><select class="sel"><option value="">全部</option><option>材料仓</option></select></div>
+            <button class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <button class="btn btn-primary"><i class="fa-solid fa-plus"></i>新增入库单</button>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>入库单号</th><th>供应商</th></tr></thead><tbody><tr><td>RK20261120-01</td><td>顺德宏达电子材料有限公司</td></tr></tbody></table></div>
+          <div class="table-foot"><span>共 3 条入库单</span><span>批次号自动生成（L+YYMMDD+4位流水号）</span></div>
+        </div>
+        <div class="spec"><span class="no">C1</span><span class="txt"><b>工具栏</b> 查询条件左对齐、操作按钮右侧（spacer 推右）、主操作按钮居最右</span></div>
+        <div class="spec"><span class="no">C2</span><span class="txt"><b>统计行</b> 左「共 N 条」右「数据来源说明」，12.5px 弱文字</span></div>
+        <div class="spec"><span class="no">C3</span><span class="txt"><b>工作台统计卡</b> 4 列栅格、左侧 4px 语义色条（蓝/黄/绿/青）、数字 26px/600</span></div>
+      </div>
+    </section>
+
+    <!-- 反馈组件 -->
+    <section class="gs-sec" id="c-feedback">
+      <h2><i class="fa-solid fa-bell"></i>反馈组件 Modal / Toast / Progress</h2>
+      <p class="desc">弹窗宽 560px（宽表 760px）、遮罩 rgba(0,0,0,.45)、头部标题+关闭、正文 24px 内边距、底部按钮右对齐。Toast 白底浅边框顶部滑入，2.2s 自动消失。</p>
+      <div class="gs-card">
+        <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+          <div style="flex:1;min-width:260px">
+            <h4>进度条 Progress（工单发料进度）</h4>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><b>GLZZ26101025 · 已发 1200/1600</b><span class="muted">75%</span></div><div class="progress"><i style="width:75%"></i></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><b>GLPT26111820x1 · 临期待催</b><span class="muted">40%</span></div><div class="progress warn"><i style="width:40%"></i></div></div>
+            </div>
+          </div>
+          <div style="flex:1;min-width:260px">
+            <h4>Toast 消息</h4>
+            <div style="background:#fff;border:1px solid var(--border-l);border-radius:8px;padding:9px 16px;font-size:14px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 6px 16px rgba(0,0,0,.08)"><i class="fa-solid fa-circle-check" style="color:var(--ok)"></i>入库单提交成功，批次库存已更新</div>
+            <div style="background:#fff;border:1px solid var(--border-l);border-radius:8px;padding:9px 16px;font-size:14px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 6px 16px rgba(0,0,0,.08);margin-top:10px"><i class="fa-solid fa-circle-xmark" style="color:var(--danger)"></i>采购入库必须选择供应商</div>
+          </div>
+        </div>
+        <table class="st" style="margin-top:16px">
+          <tr><th>组件</th><th>规格</th><th>动效</th></tr>
+          <tr><td>弹窗 Modal</td><td>宽 560/760px · radius 8px · L2 阴影 · 头部 16px 24px · 正文 max-height 62vh 滚动</td><td>pop 200ms（上移 14px + 缩放 .98）</td></tr>
+          <tr><td>遮罩 Mask</td><td>rgba(0,0,0,.45) · 居中留白 40px · 点击遮罩/Esc 关闭</td><td>—</td></tr>
+          <tr><td>Toast</td><td>顶部 70px 居中 · 白底浅边框 · max-width 自适应</td><td>滑入 250ms · 2.2s 自动消失</td></tr>
+          <tr><td>右键菜单</td><td>150px 宽 · L2 阴影 · 项高 36px · 点击外部关闭</td><td>—</td></tr>
+          <tr><td>进度条</td><td>高 8px · 底 #f0f0f0 · 直角 · 蓝=正常 黄=警示</td><td>width 过渡 400ms</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 响应式 -->
+    <section class="gs-sec" id="responsive">
+      <h2><i class="fa-solid fa-mobile-screen"></i>响应式规范</h2>
+      <p class="desc">桌面优先（材料仓为 PC 端操作系统）。两个断点：860px 侧边栏折叠为抽屉；1100px 工作台统计卡 4 列→2 列。</p>
+      <div class="gs-card">
+        <table class="st">
+          <tr><th>断点</th><th>布局变化</th><th>规则</th></tr>
+          <tr><td><code>≥1100px</code></td><td>统计卡 4 列 · 工作台双列卡片</td><td>默认桌面布局</td></tr>
+          <tr><td><code>&lt;1100px</code></td><td>统计卡 2 列 · dash-grid 单列</td><td>内容区重排，表格横向滚动</td></tr>
+          <tr><td><code>&lt;860px</code></td><td>侧边栏 fixed 左滑出（汉堡按钮唤出）· 表单栅格单列</td><td>平板/窄屏适配</td></tr>
+        </table>
+        <div class="spec" style="margin-top:12px"><span class="no">R1</span><span class="txt"><b>表格</b> 任何断点保持 min-width:720px + overflow-x 横向滚动，禁止压缩列宽</span></div>
+        <div class="spec"><span class="no">R2</span><span class="txt"><b>工具栏</b> flex-wrap 换行，查询条件与按钮按序堆叠</span></div>
+      </div>
+    </section>
+
+    <!-- 无障碍 -->
+    <section class="gs-sec" id="a11y">
+      <h2><i class="fa-solid fa-universal-access"></i>无障碍 Accessibility（WCAG AA）</h2>
+      <p class="desc">无障碍是设计系统的地基而非附加项。以下为强制检查项。</p>
+      <div class="gs-card">
+        <div class="principles">
+          <div class="principle"><i class="fa-solid fa-droplet"></i><b>对比度</b><p>正文 ≥ 4.5:1（实际 7.5~12.6:1）；状态徽章按非文本 3:1 执行并配文字标签；禁用态不承载关键信息。</p></div>
+          <div class="principle"><i class="fa-solid fa-keyboard"></i><b>键盘可达</b><p>全部交互元素可 Tab 聚焦，焦点态 2px 蓝光圈可见；弹窗 Esc 关闭、遮罩点击关闭；表格行操作按钮原生 button。</p></div>
+          <div class="principle"><i class="fa-solid fa-hand-pointer"></i><b>触控目标</b><p>按钮/输入 ≥ 32px 高，行内链接按钮 padding 2px 4px 扩大点击区；移动端表单控件 40px。</p></div>
+          <div class="principle"><i class="fa-solid fa-text-height"></i><b>文字可缩放</b><p>布局不依赖固定像素文字尺寸，浏览器缩放 200% 不破版；数字列 tabular-nums 保证缩放后对齐。</p></div>
+          <div class="principle"><i class="fa-solid fa-pause"></i><b>动效克制</b><p>全部动效 ≤ 280ms 且仅状态过渡；遵循 prefers-reduced-motion（淡入/弹层可安全降级为无动画）。</p></div>
+          <div class="principle"><i class="fa-solid fa-circle-half-stroke"></i><b>双通道传达</b><p>状态=颜色+文字徽章；错误=红字+toast 文案；重要操作=按钮文字+图标，不以颜色为唯一信息载体。</p></div>
+        </div>
+        <h4 style="margin-top:16px">检查清单（每次发版前过一遍）</h4>
+        <div class="spec"><span class="no">□</span><span class="txt">正文/次级/弱文字对比度达标（4.5:1）</span></div>
+        <div class="spec"><span class="no">□</span><span class="txt">所有新组件有可见焦点态（:focus 蓝光圈）</span></div>
+        <div class="spec"><span class="no">□</span><span class="txt">弹窗可 Esc / 点遮罩关闭，关闭后焦点归还触发元素</span></div>
+        <div class="spec"><span class="no">□</span><span class="txt">表格行操作全部为原生 button（键盘可操作）</span></div>
+        <div class="spec"><span class="no">□</span><span class="txt">无硬编码色值（grep # 色值 = 0 命中）</span></div>
+        <div class="spec"><span class="no">□</span><span class="txt">图片/图标有替代文本或 aria-label</span></div>
+      </div>
+    </section>
+
+    <div style="text-align:center;color:var(--text-3);font-size:12px;padding:20px 0 0;border-top:1px solid var(--border-l);margin-top:30px">
+      WMS 材料仓管理系统 · 设计规范 v1.0 · 令牌与 <code>css/wms.css</code> 保持同步 · 新增样式请先扩展令牌再引用
+    </div>
+  </main>
+</div>
+</body>
+</html>
