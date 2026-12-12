@@ -35,7 +35,7 @@ function openWoModal() {
       <div style="margin-top:18px">
         <label style="font-size:12.5px;color:var(--text-2);display:block;margin-bottom:6px">BOM 明细（物料行）</label>
         <div class="bom-editor">
-          <div class="row" style="background:#f5f7fa;font-size:12px;color:var(--text-2)">
+          <div class="row" style="background:#fafafa;font-size:12px;color:var(--text-2)">
             <span>物料编码</span><span>物料名称</span><span>规格</span><span>单台用量</span><span>需求数(自动)</span><span></span>
           </div>
           <div id="m-bom-rows"></div>

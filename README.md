@@ -19,7 +19,7 @@
 ├── README.md                # 本文件
 ├── smoke-test.js            # 冒烟测试（node smoke-test.js，DOM stub 环境验证 seed/调拨/盘点/日志）
 ├── css/
-│   └── wms.css              # 材料仓样式（Geeker-Admin 风格 / 侧边栏/表格/弹窗/工作台/标签页/右键菜单）
+│   └── wms.css              # 材料仓样式（Ant Design 风格 / 侧边栏/表格/弹窗/工作台/标签页/右键菜单）
 └── js/
     ├── wms-data.js          # 数据层 DB（wms_ 前缀）+ 种子 seed() + 物料字典 matDict()
     ├── wms-app.js           # 工具函数 / 侧边栏导航 / 页面路由 / 弹窗组件 / 标签页导航 / 种子版本自愈

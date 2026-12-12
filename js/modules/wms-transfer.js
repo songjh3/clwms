@@ -33,7 +33,7 @@ function openTransferModal() {
       <div style="margin-top:18px">
         <label style="font-size:12.5px;color:var(--text-2);display:block;margin-bottom:6px">调拨明细（源仓批次 → 目标仓）</label>
         <div class="bom-editor">
-          <div class="row" style="background:#f5f7fa;font-size:12px;color:var(--text-2)"><span>物料编码</span><span>批次号</span><span>调拨数量</span><span></span><span></span><span></span></div>
+          <div class="row" style="background:#fafafa;font-size:12px;color:var(--text-2)"><span>物料编码</span><span>批次号</span><span>调拨数量</span><span></span><span></span><span></span></div>
           <div id="m-tf-rows"></div>
           <div class="add-row"><button class="btn-link" onclick="addTransferRow()"><i class="fa-solid fa-plus"></i> 添加明细行</button></div>
         </div>

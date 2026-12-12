@@ -75,7 +75,7 @@ function openStockInModal() {
       <div style="margin-top:18px">
         <label style="font-size:12.5px;color:var(--text-2);display:block;margin-bottom:6px">入库明细</label>
         <div class="bom-editor">
-          <div class="row" style="background:#f5f7fa;font-size:12px;color:var(--text-2)">
+          <div class="row" style="background:#fafafa;font-size:12px;color:var(--text-2)">
             <span>物料编码</span><span class="col-name">物料名称</span><span>入库数量</span><span>托盘号（可不填，自动生成）</span><span>效期（可不填）</span>
           </div>
           <div id="m-sin-rows"></div>
@@ -260,7 +260,7 @@ function openStockOutModal() {
       <div style="margin-top:18px">
         <label style="font-size:12.5px;color:var(--text-2);display:block;margin-bottom:6px">出库明细</label>
         <div class="bom-editor">
-          <div class="row" style="background:#f5f7fa;font-size:12px;color:var(--text-2)">
+          <div class="row" style="background:#fafafa;font-size:12px;color:var(--text-2)">
             <span>物料编码</span><span>批次号</span><span>可用量</span><span>出库数量</span><span>托盘号</span>
           </div>
           <div id="m-sout-rows"></div>
