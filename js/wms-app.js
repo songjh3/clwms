@@ -221,6 +221,8 @@ function renderPagination(pageId, total, st) {
   const el = $('#pg-' + pageId);
   if (!el) return;
   if (!st) { st = PAGINATION[pageId] || { page: 1, size: 15 }; }
+  if (total === 0) { el.innerHTML = ''; el.style.display = 'none'; return; }
+  el.style.display = '';
   const totalPages = Math.max(1, Math.ceil(total / st.size));
   const start = total === 0 ? 0 : (st.page - 1) * st.size + 1;
   const end = Math.min(st.page * st.size, total);
@@ -235,11 +237,13 @@ function renderPagination(pageId, total, st) {
     return sep + `<button class="pg-btn ${p === st.page ? 'active' : ''}" onclick="goPage('${pageId}',${p})">${p}</button>`;
   }).join('');
   el.innerHTML = `
-    <span class="pg-total">共 ${total} 条${total > st.size ? `，第 ${start}-${end} 条` : ''}</span>
-    <div class="pg-sizes">每页
-      <select onchange="changePageSize('${pageId}',Number(this.value))">
-        ${[15, 20, 50, 100].map(n => `<option value="${n}" ${n === st.size ? 'selected' : ''}>${n}</option>`).join('')}
-      </select> 条
+    <div class="pg-left">
+      <span class="pg-total">共 ${total} 条${total > st.size ? `，第 ${start}-${end} 条` : ''}</span>
+      <div class="pg-sizes">每页
+        <select onchange="changePageSize('${pageId}',Number(this.value))">
+          ${[15, 20, 50, 100].map(n => `<option value="${n}" ${n === st.size ? 'selected' : ''}>${n}</option>`).join('')}
+        </select> 条
+      </div>
     </div>
     <div class="pg-nav">
       <button class="pg-btn" onclick="goPage('${pageId}',1)" ${st.page <= 1 ? 'disabled' : ''}><i class="fa-solid fa-angle-double-left"></i></button>

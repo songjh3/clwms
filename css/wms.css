@@ -107,7 +107,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .table-foot{padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--text-3);border-top:1px solid var(--border-l);background:#fafafa}
 
 /* ============ 分页（Ant Pagination） ============ */
-.pagination{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 16px;border-top:1px solid var(--border-l);background:#fff;font-size:13px;color:var(--text-2)}
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--border-l);background:#fff;font-size:13px;color:var(--text-2)}
+.pagination .pg-left{display:flex;align-items:center;gap:12px}
 .pagination .pg-total{white-space:nowrap}
 .pagination .pg-sizes{display:inline-flex;align-items:center;gap:4px}
 .pagination .pg-sizes select{height:28px;border:1px solid var(--border);border-radius:var(--radius);padding:0 8px;font-size:12.5px;color:var(--text-2);background:#fff;cursor:pointer;outline:none}
@@ -118,6 +119,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .pagination .pg-btn:disabled{color:rgba(0,0,0,.25);cursor:not-allowed;background:#f5f5f5}
 .pagination .pg-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 .pagination .pg-btn i{font-size:11px}
+.pagination .pg-ellipsis{padding:0 4px;color:rgba(0,0,0,.25);user-select:none}
+.pagination:empty{display:none}
 
 /* ============ 工作台（Ant Statistic 卡片） ============ */
 .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
