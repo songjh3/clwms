@@ -77,12 +77,6 @@ function renderDashboard() {
       <p style="color:var(--text-3);font-size:12.5px;margin-top:4px">总经理视角 · 数据截至 ${today()} · 材料仓（WMWHSE1）</p>
     </div>
 
-    <div style="display:flex;justify-content:flex-end;margin-bottom:16px">
-      <a href="mobile.html" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1677ff,#69b1ff);color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:13.5px;font-weight:500;box-shadow:0 2px 8px rgba(22,119,255,.3);transition:all .2s" onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 4px 12px rgba(22,119,255,.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 2px 8px rgba(22,119,255,.3)'">
-        <i class="fa-solid fa-mobile-screen-button" style="font-size:15px"></i>移动端入口<span style="font-size:11px;opacity:.85">收货 · 发料 · 退料</span>
-      </a>
-    </div>
-
     <div class="stat-grid">
       <div class="stat-card"><h4><i class="fa-solid fa-file-lines"></i>在制工单</h4><div class="num">${activeWo}<small>/ ${wo.length} 单</small></div><div class="sub">未完工工单 · ${wo.filter(w => w.status === '发料中').length} 单发料中</div></div>
       <div class="stat-card warn"><h4><i class="fa-solid fa-hourglass-half"></i>待发料量</h4><div class="num">${fmt(totalOpenQty)}</div><div class="sub">全部工单实际待发合计</div></div>

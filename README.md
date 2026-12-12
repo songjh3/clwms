@@ -16,7 +16,6 @@
 ```
 /
 ├── index.html               # 主入口（侧边栏 8 组 18 页 + 顶部导航 + 标签页 + 内容区）
-├── mobile.html              # 移动端（手机壳 UI）：收货 / 工单发料 / 退料三个业务页签，与主系统共享 localStorage
 ├── README.md                # 本文件
 ├── smoke-test.js            # 冒烟测试（node smoke-test.js，DOM stub 环境验证 seed/调拨/盘点/日志）
 ├── css/
