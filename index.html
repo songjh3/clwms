@@ -140,7 +140,7 @@
             <button class="btn btn-ghost" onclick="resetStockBatch()"><i class="fa-solid fa-eraser"></i>重置</button>
           </div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
-            <th>物料编码</th><th>物料名称</th><th>批次号</th><th class="num">库存数量</th><th>仓库</th><th>库位</th><th>LPN托盘</th><th>入库时间</th>
+            <th>物料编码</th><th>物料名称</th><th>批次号</th><th class="num">库存数量</th><th>仓库</th><th>库位</th><th>LPN托盘</th><th>入库时间</th><th>效期</th><th>效期状态</th>
           </tr></thead><tbody id="tb-stock-batch"></tbody></table></div>
           <div class="table-foot"><span id="cnt-stock-batch"></span></div>
           <div class="pagination" id="pg-stock-batch"></div>
@@ -158,10 +158,28 @@
             <span class="hint">按物料编码汇总所有批次库存</span>
           </div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
-            <th>物料编码</th><th>物料名称</th><th>规格</th><th>单位</th><th class="num">库存总量</th><th>批次数</th><th>涉及仓库</th>
+            <th>物料编码</th><th>物料名称</th><th>规格</th><th>单位</th><th class="num">库存总量</th><th>批次数</th><th>涉及仓库</th><th class="num">安全库存</th><th>库存状态</th>
           </tr></thead><tbody id="tb-stock-summary"></tbody></table></div>
           <div class="table-foot"><span id="cnt-stock-summary"></span></div>
           <div class="pagination" id="pg-stock-summary"></div>
+        </div>
+      </section>
+
+      <!-- 3.3 盘点管理 -->
+      <section class="page" id="page-stocktake">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>盘点单号</label><input class="inp" id="q-st-no" placeholder="如 PD20261212-01"></div>
+            <button class="btn btn-primary" onclick="renderStocktake()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('q-st-no').value='';renderStocktake()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="openStocktakeModal()"><i class="fa-solid fa-plus"></i>新增盘点单</button>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th>盘点单号</th><th>盘点类型</th><th>盘点日期</th><th>盘点人</th><th>盘点项数</th><th class="num">差异合计</th><th>状态</th><th style="width:130px">操作</th>
+          </tr></thead><tbody id="tb-stocktake"></tbody></table></div>
+          <div class="table-foot"><span id="cnt-stocktake"></span><span>全盘/抽盘/循环盘点 → 实盘录入 → 差异调账</span></div>
+          <div class="pagination" id="pg-stocktake"></div>
         </div>
       </section>
 
@@ -204,6 +222,24 @@
           </tr></thead><tbody id="tb-stock-out"></tbody></table></div>
           <div class="table-foot"><span id="cnt-stock-out"></span></div>
           <div class="pagination" id="pg-stock-out"></div>
+        </div>
+      </section>
+
+      <!-- 5.2 调拨单 -->
+      <section class="page" id="page-transfer">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>调拨单号</label><input class="inp" id="q-tf-no" placeholder="如 DB20261212-01"></div>
+            <button class="btn btn-primary" onclick="renderTransfer()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('q-tf-no').value='';renderTransfer()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="openTransferModal()"><i class="fa-solid fa-plus"></i>新增调拨单</button>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th>调拨单号</th><th>状态</th><th>调拨日期</th><th>源仓库 → 目标仓库</th><th>明细行数</th><th class="num">总数量</th><th>经办人</th><th style="width:130px">操作</th>
+          </tr></thead><tbody id="tb-transfer"></tbody></table></div>
+          <div class="table-foot"><span id="cnt-transfer"></span><span>源仓批次 → 目标仓批次，确认后源仓扣减、目标仓增加</span></div>
+          <div class="pagination" id="pg-transfer"></div>
         </div>
       </section>
 
@@ -254,7 +290,7 @@
             <button class="btn btn-primary" onclick="openMatModal()"><i class="fa-solid fa-plus"></i>新增物料</button>
           </div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
-            <th>物料编码</th><th>物料名称</th><th>规格</th><th>单位</th><th>物料类型</th><th style="width:130px">操作</th>
+            <th>物料编码</th><th>物料名称</th><th>规格</th><th>单位</th><th>物料类型</th><th class="num">安全库存</th><th style="width:130px">操作</th>
           </tr></thead><tbody id="tb-base-mat"></tbody></table></div>
           <div class="table-foot"><span id="cnt-base-mat"></span><span>源自 MES 库存 SKU 种子数据</span></div>
           <div class="pagination" id="pg-base-mat"></div>
@@ -279,6 +315,25 @@
           <div class="pagination" id="pg-base-dept"></div>
         </div>
       </section>
+
+      <!-- 7.1 操作日志 -->
+      <section class="page" id="page-log">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>操作类型</label><select class="sel" id="q-log-action"><option value="">全部</option><option>入库</option><option>出库</option><option>调拨</option><option>盘点</option><option>发料</option><option>重置</option></select></div>
+            <div class="field"><label>关键字</label><input class="inp" id="q-log-kw" placeholder="单号/详情/操作人"></div>
+            <button class="btn btn-primary" onclick="renderLog()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetLog()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <button class="btn btn-ghost danger" onclick="clearLog()"><i class="fa-solid fa-trash-can"></i>清空日志</button>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th>操作时间</th><th>操作类型</th><th>单号</th><th>操作详情</th><th>操作人</th>
+          </tr></thead><tbody id="tb-log"></tbody></table></div>
+          <div class="table-foot"><span id="cnt-log"></span><span>关键操作自动留痕：入库/出库/调拨/盘点/重置</span></div>
+          <div class="pagination" id="pg-log"></div>
+        </div>
+      </section>
     </main>
   </div>
 </div>
@@ -297,6 +352,9 @@
 <script src="js/modules/wms-stock.js"></script>
 <script src="js/modules/wms-inout.js"></script>
 <script src="js/modules/wms-base.js"></script>
+<script src="js/modules/wms-stocktake.js"></script>
+<script src="js/modules/wms-transfer.js"></script>
+<script src="js/modules/wms-log.js"></script>
 <script src="js/wms-app.js"></script>
 </body>
 </html>

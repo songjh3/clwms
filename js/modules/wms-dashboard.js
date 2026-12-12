@@ -43,6 +43,23 @@ function renderDashboard() {
   const nameOf = {};
   mat.forEach(m => nameOf[m.no] = m.name);
 
+  /* 效期预警：临期(≤30天) / 已过期 批次 */
+  const expiryWarn = batch.filter(b => {
+    if (!b.expiryDate || b.expiryDate === '—') return false;
+    const days = Math.ceil((new Date(b.expiryDate) - new Date(today())) / 86400000);
+    return days <= 30;
+  }).map(b => ({ ...b, days: Math.ceil((new Date(b.expiryDate) - new Date(today())) / 86400000) }))
+    .sort((a, b) => a.days - b.days);
+  const expiredCount = expiryWarn.filter(b => b.days < 0).length;
+  const nearExpiryCount = expiryWarn.filter(b => b.days >= 0).length;
+
+  /* 安全库存预警：库存 < 安全线 的物料 */
+  const stockByMat = {};
+  batch.forEach(b => { stockByMat[b.matNo] = (stockByMat[b.matNo] || 0) + b.qty; });
+  const lowStock = mat.filter(m => (m.safetyStock || 0) > 0 && (stockByMat[m.no] || 0) < m.safetyStock)
+    .map(m => ({ ...m, stock: stockByMat[m.no] || 0, gap: m.safetyStock - (stockByMat[m.no] || 0) }))
+    .sort((a, b) => b.gap - a.gap);
+
   $('#page-dashboard').innerHTML = `
     <div style="margin-bottom:16px">
       <h2 style="font-size:20px;font-weight:700">经营工作台</h2>
@@ -60,6 +77,8 @@ function renderDashboard() {
       <div class="stat-card info"><h4><i class="fa-solid fa-rotate-left"></i>本月退料</h4><div class="num">${fmt(monthRet)}</div><div class="sub">${ret.filter(r => (r.date || '').startsWith(month)).length} 笔</div></div>
       <div class="stat-card"><h4><i class="fa-solid fa-inbox"></i>入库单</h4><div class="num">${sin.length}<small>张</small></div><div class="sub">采购 ${sin.filter(s => s.type === '采购入库').length} · 退料 ${sin.filter(s => s.type === '退料入库').length}</div></div>
       <div class="stat-card"><h4><i class="fa-solid fa-truck-fast"></i>出库单</h4><div class="num">${sout.length}<small>张</small></div><div class="sub">生产发料 ${sout.filter(s => s.type === '生产发料').length} · 销售出库 ${sout.filter(s => s.type === '销售出库').length}</div></div>
+      <div class="stat-card warn"><h4><i class="fa-solid fa-hourglass-end"></i>临期批次</h4><div class="num">${nearExpiryCount}<small>批</small></div><div class="sub">效期 ≤30 天 · 已过期 ${expiredCount} 批</div></div>
+      <div class="stat-card warn"><h4><i class="fa-solid fa-shield-halved"></i>低于安全线</h4><div class="num">${lowStock.length}<small>种</small></div><div class="sub">库存 &lt; 安全库存，需补货</div></div>
     </div>
 
     <div class="dash-grid">
@@ -78,6 +97,21 @@ function renderDashboard() {
               <div class="progress ${w.pct < 100 ? 'warn' : ''}"><i style="width:${w.pct}%"></i></div>
             </div>`).join('') || '<div class="empty"><i class="fa-solid fa-inbox"></i>暂无工单</div>'}
         </div>
+      </div>
+    </div>
+
+    <div class="dash-grid" style="margin-top:16px">
+      <div class="card">
+        <div class="card-head"><h3><i class="fa-solid fa-hourglass-end"></i>效期预警</h3><span class="sub">临期/已过期批次 Top 10</span></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>物料编码</th><th>批次号</th><th class="num">库存</th><th class="num">剩余天数</th><th>效期</th></tr></thead>
+          <tbody>${expiryWarn.slice(0, 10).map(b => `<tr><td>${esc(b.matNo)}</td><td>${esc(b.batchNo)}</td><td class="num">${fmt(b.qty)}</td><td class="num"><b style="color:${b.days < 0 ? 'var(--danger)' : 'var(--warn)'}">${b.days < 0 ? '已过期' : b.days + ' 天'}</b></td><td class="muted">${esc(b.expiryDate || '—')}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty"><i class="fa-solid fa-circle-check"></i>暂无临期批次</div></td></tr>'}</tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><i class="fa-solid fa-shield-halved"></i>安全库存预警</h3><span class="sub">低于安全线物料 Top 10</span></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>物料编码</th><th>物料名称</th><th class="num">库存</th><th class="num">安全线</th><th class="num">缺口</th></tr></thead>
+          <tbody>${lowStock.slice(0, 10).map(m => `<tr><td>${esc(m.no)}</td><td>${esc(m.name)}</td><td class="num">${fmt(m.stock)}</td><td class="num">${fmt(m.safetyStock)}</td><td class="num"><b style="color:var(--danger)">${fmt(m.gap)}</b></td></tr>`).join('') || '<tr><td colspan="5"><div class="empty"><i class="fa-solid fa-circle-check"></i>全部物料库存达标</div></td></tr>'}</tbody>
+        </table></div>
       </div>
     </div>
 

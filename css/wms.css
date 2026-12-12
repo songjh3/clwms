@@ -76,6 +76,8 @@ body{font-family:"Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB","Mi
 .btn-ghost{background:#fff;color:var(--text);border:1px solid var(--border)}
 .btn-ghost:hover{color:var(--primary);border-color:var(--primary);background:var(--primary-bg)}
 .btn-ghost:active{background:#d9ecff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#e05858;color:#fff}
 .btn-sm{height:26px;padding:0 10px;font-size:12px}
 .btn-link{background:none;border:none;color:var(--primary);cursor:pointer;font-size:12.5px;padding:2px 4px;font-family:inherit;transition:opacity .2s}
 .btn-link:hover{opacity:.8;text-decoration:underline}
@@ -98,6 +100,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .b-warn{background:var(--warn-bg);color:var(--warn)}
 .b-info{background:var(--primary-bg);color:var(--primary)}
 .b-gray{background:#f4f4f5;color:var(--text-3)}
+.b-danger{background:var(--danger-bg,#fef0f0);color:var(--danger)}
 .empty{padding:46px 0;text-align:center;color:var(--text-3)}
 .empty i{font-size:30px;display:block;margin-bottom:10px;color:#c0c4cc}
 .table-foot{padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--text-3);border-top:1px solid var(--border-l);background:#fafafa}

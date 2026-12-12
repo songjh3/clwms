@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WMS 材料仓管理系统 — 高保真原型</title>
+<link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{
+  --primary:#409eff; --primary-d:#337ecc; --primary-bg:#ecf5ff;
+  --sidebar-bg:#304156; --sidebar-hover:#263445; --sidebar-active:#409eff;
+  --text:#303133; --text-2:#606266; --text-3:#909399;
+  --border:#dcdfe6; --border-l:#e4e7ed; --bg:#f0f2f5;
+  --ok:#67c23a; --ok-bg:#f0f9eb; --warn:#e6a23c; --warn-bg:#fdf6ec;
+  --danger:#f56c6c; --danger-bg:#fef0f0; --info:#909399; --info-bg:#f4f4f5;
+  --radius:6px; --radius-lg:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:"Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;-webkit-font-smoothing:antialiased}
+.layout{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{width:232px;background:var(--sidebar-bg);color:#bfcbd9;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar::-webkit-scrollbar{width:0}
+.brand{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.brand .logo{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#409eff,#66b1ff);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;flex-shrink:0;box-shadow:0 2px 8px rgba(64,158,255,.3)}
+.brand .t1{color:#fff;font-size:15px;font-weight:600}
+.brand .t2{color:#788bb1;font-size:11px;margin-top:1px}
+.nav{padding:8px 0 20px}
+.nav-group{margin-bottom:1px}
+.nav-title{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;color:#8a9bb5;font-size:12px;font-weight:600;letter-spacing:1px;cursor:pointer;user-select:none;transition:color .2s}
+.nav-title:hover{color:#c0c4cc}
+.nav-title .caret{font-size:10px;transition:transform .25s}
+.nav-group.open .nav-title .caret{transform:rotate(90deg)}
+.nav-items{max-height:0;overflow:hidden;transition:max-height .28s ease}
+.nav-group.open .nav-items{max-height:400px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 16px 9px 30px;color:#bfcbd9;font-size:13.5px;cursor:pointer;transition:all .2s;border-left:3px solid transparent}
+.nav-item i{width:16px;text-align:center;font-size:13px}
+.nav-item:hover{background:var(--sidebar-hover);color:#fff}
+.nav-item:hover i{color:#409eff}
+.nav-item.active{background:var(--sidebar-active);color:#fff;border-left-color:#409eff;font-weight:500}
+.nav-item.active i{color:#fff}
+
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh;overflow:hidden}
+.topbar{height:56px;background:#fff;border-bottom:1px solid var(--border-l);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:20;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.topbar .crumb{display:flex;align-items:center;gap:8px;color:var(--text-2);font-size:13px}
+.topbar .crumb b{color:var(--text);font-size:15px;font-weight:600}
+.topbar .right{display:flex;align-items:center;gap:14px}
+.topbar .user{display:flex;align-items:center;gap:8px;color:var(--text-2);font-size:13px}
+.topbar .user .avatar{width:30px;height:30px;border-radius:50%;background:var(--primary-bg);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:13px}
+.content{padding:16px 20px 40px;flex:1;overflow-y:auto;min-height:0}
+.page{display:none;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Card */
+.card{background:#fff;border-radius:var(--radius-lg);margin-bottom:16px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card-head{padding:14px 16px;border-bottom:1px solid var(--border-l);display:flex;align-items:center;justify-content:space-between;background:#fafafa}
+.card-head h3{font-size:15px;display:flex;align-items:center;gap:8px;color:var(--text)}
+.card-head h3 i{color:var(--primary)}
+.card-head .sub{font-size:12px;color:var(--text-3)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border-l);background:#fff}
+.toolbar .spacer{flex:1}
+.field{display:flex;align-items:center;gap:6px}
+.field label{font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.inp,.sel{height:32px;border:1px solid var(--border);border-radius:var(--radius);padding:0 12px;font-size:13px;color:var(--text);background:#fff;outline:none;transition:border-color .2s,box-shadow .2s;font-family:inherit}
+.inp:focus,.sel:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(64,158,255,.15)}
+.inp:hover,.sel:hover{border-color:#c0c4cc}
+.inp{width:150px}
+.inp::placeholder{color:#c0c4cc}
+.sel{min-width:120px;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23909399' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+
+/* Button */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 16px;border:none;border-radius:var(--radius);font-size:13px;cursor:pointer;transition:all .2s;font-family:inherit;white-space:nowrap;line-height:1}
+.btn i{font-size:12px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-d);color:#fff}
+.btn-ghost{background:#fff;color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--primary);border-color:var(--primary);background:var(--primary-bg)}
+.btn-sm{height:26px;padding:0 10px;font-size:12px}
+.btn-link{background:none;border:none;color:var(--primary);cursor:pointer;font-size:12.5px;padding:2px 4px;font-family:inherit;transition:opacity .2s}
+.btn-link:hover{opacity:.8;text-decoration:underline}
+.btn-link.danger{color:var(--danger)}
+
+/* Table */
+.tbl-wrap{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+.tbl th{background:#fafafa;color:var(--text-2);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--border-l);white-space:nowrap;font-size:12.5px}
+.tbl td{padding:10px 12px;border-bottom:1px solid #f0f0f0;vertical-align:middle;color:var(--text)}
+.tbl tbody tr{transition:background .15s}
+.tbl tbody tr:hover{background:#f5f7fa}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .muted{color:var(--text-3)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:var(--radius);font-size:12px;font-weight:500;white-space:nowrap;line-height:1.6}
+.badge i{font-size:8px}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}
+.b-info{background:var(--primary-bg);color:var(--primary)}
+.b-gray{background:var(--info-bg);color:var(--text-3)}
+.b-danger{background:var(--danger-bg);color:var(--danger)}
+.empty{padding:46px 0;text-align:center;color:var(--text-3)}
+.empty i{font-size:30px;display:block;margin-bottom:10px;color:#c0c4cc}
+.table-foot{padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--text-3);border-top:1px solid var(--border-l);background:#fafafa}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 16px;border-top:1px solid var(--border-l);background:#fff;font-size:13px;color:var(--text-2)}
+.pagination .pg-total{white-space:nowrap}
+.pagination .pg-sizes{display:inline-flex;align-items:center;gap:4px}
+.pagination .pg-sizes select{height:28px;border:1px solid var(--border);border-radius:var(--radius);padding:0 8px;font-size:12.5px;color:var(--text-2);background:#fff;cursor:pointer;outline:none}
+.pagination .pg-nav{display:inline-flex;align-items:center;gap:2px}
+.pagination .pg-btn{min-width:30px;height:30px;padding:0 6px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;color:var(--text-2);font-size:12.5px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;justify-content:center}
+.pagination .pg-btn:hover:not(:disabled){color:var(--primary);border-color:var(--primary)}
+.pagination .pg-btn:disabled{color:#c0c4cc;cursor:not-allowed;background:#f4f4f5}
+.pagination .pg-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pagination .pg-btn i{font-size:11px}
+
+/* Dashboard */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.stat-card{background:#fff;border-radius:var(--radius-lg);padding:16px;position:relative;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.stat-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--primary)}
+.stat-card.warn::before{background:var(--warn)}
+.stat-card.ok::before{background:var(--ok)}
+.stat-card.info::before{background:#36cfc9}
+.stat-card.danger::before{background:var(--danger)}
+.stat-card h4{font-size:12.5px;color:var(--text-2);font-weight:500;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.stat-card h4 i{color:var(--primary)}
+.stat-card.warn h4 i{color:var(--warn)}
+.stat-card.danger h4 i{color:var(--danger)}
+.stat-card .num{font-size:26px;font-weight:700;color:var(--text)}
+.stat-card .num small{font-size:13px;color:var(--text-3);font-weight:400;margin-left:4px}
+.stat-card .sub{font-size:12px;color:var(--text-3);margin-top:6px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:1100px){.stat-grid{grid-template-columns:repeat(2,1fr)}.dash-grid{grid-template-columns:1fr}}
+.progress{height:8px;background:#e8e8e8;border-radius:4px;overflow:hidden;min-width:90px}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),#66b1ff);border-radius:4px;transition:width .4s}
+.progress.warn>i{background:linear-gradient(90deg,var(--warn),#f3d19e)}
+.progress.danger>i{background:linear-gradient(90deg,var(--danger),#fab6b6)}
+.tbl-wrap{max-height:280px;overflow-y:auto}
+
+/* Modal */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:40px 16px;overflow-y:auto}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:var(--radius-lg);width:560px;max-width:100%;box-shadow:0 8px 40px rgba(0,0,0,.15);animation:pop .2s ease}
+.modal.wide{width:760px}
+@keyframes pop{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border-l)}
+.modal-head h4{font-size:15.5px;display:flex;align-items:center;gap:8px;color:var(--text)}
+.modal-head h4 i{color:var(--primary)}
+.modal-close{background:none;border:none;font-size:17px;color:var(--text-3);cursor:pointer;padding:2px 6px;transition:color .2s}
+.modal-close:hover{color:var(--danger)}
+.modal-body{padding:20px;max-height:62vh;overflow-y:auto}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border-l);display:flex;justify-content:flex-end;gap:10px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.form-item{display:flex;flex-direction:column;gap:5px}
+.form-item.full{grid-column:1/-1}
+.form-item label{font-size:12.5px;color:var(--text-2)}
+.form-item label em{color:var(--danger);font-style:normal;margin-left:2px}
+.form-item .inp,.form-item .sel{width:100%;height:34px}
+.hint{font-size:12px;color:var(--text-3);line-height:1.6}
+.hint b{color:var(--primary)}
+.bom-editor{border:1px solid var(--border);border-radius:var(--radius);margin-top:6px;overflow:hidden}
+.bom-editor .row{display:grid;grid-template-columns:1.2fr 1.2fr .8fr .7fr .8fr 30px;gap:8px;padding:8px 10px;border-bottom:1px solid #f0f0f0;align-items:center}
+.bom-editor .row:last-child{border-bottom:none}
+.bom-editor .row .inp{width:100%;height:30px}
+.bom-editor .del{background:none;border:none;color:var(--danger);cursor:pointer;font-size:13px;transition:color .2s}
+.bom-editor .del:hover{color:#dd5b5b}
+.bom-editor .add-row{padding:8px 10px;text-align:center;background:#fafafa}
+.bom-editor .add-row .btn-link{font-size:12.5px}
+
+/* Toast */
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-16px);background:#303133;color:#fff;padding:10px 20px;border-radius:var(--radius);font-size:13.5px;display:flex;align-items:center;gap:8px;opacity:0;pointer-events:none;transition:all .25s;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast i.ok{color:#85ce61}
+.toast i.err{color:#f89898}
+
+/* Indicator reference panel */
+.indicator-panel{background:#fff;border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.indicator-panel h3{font-size:15px;display:flex;align-items:center;gap:8px;color:var(--text);margin-bottom:12px}
+.indicator-panel h3 i{color:var(--primary)}
+.indicator-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:1100px){.indicator-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.indicator-grid{grid-template-columns:1fr}}
+.indicator-item{padding:12px;border:1px solid var(--border-l);border-radius:var(--radius);transition:border-color .2s}
+.indicator-item:hover{border-color:var(--primary)}
+.indicator-item .ind-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.indicator-item .ind-formula{font-size:12px;color:var(--text-2);font-family:monospace;background:#f5f7fa;padding:4px 8px;border-radius:4px;margin:4px 0}
+.indicator-item .ind-source{font-size:11px;color:var(--text-3)}
+.indicator-item .ind-example{font-size:11px;color:var(--ok);margin-top:4px}
+
+/* Tabbar */
+.tabbar{display:flex;align-items:center;gap:2px;padding:0 12px;background:#fff;border-bottom:1px solid var(--border-l);overflow-x:auto;flex-shrink:0;height:38px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.tabbar::-webkit-scrollbar{height:0}
+.tab{display:flex;align-items:center;gap:6px;padding:0 14px;height:38px;cursor:pointer;font-size:12.5px;color:var(--text-2);border-bottom:2px solid transparent;white-space:nowrap;user-select:none;transition:all .2s;position:relative}
+.tab:hover{color:var(--primary);background:#f5f7fa}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:500;background:#fff}
+.tab i.fa-xmark{margin-left:4px;padding:1px 4px;border-radius:4px;font-size:11px;color:var(--text-3);transition:all .2s}
+.tab i.fa-xmark:hover{background:#f56c6c;color:#fff}
+
+/* Chart bars */
+.chart-bar{display:flex;align-items:flex-end;gap:8px;height:120px;padding:10px 0}
+.chart-bar .bar{flex:1;background:linear-gradient(180deg,var(--primary),#66b1ff);border-radius:4px 4px 0 0;position:relative;transition:height .4s;min-height:4px}
+.chart-bar .bar:hover{opacity:.8}
+.chart-bar .bar .bar-label{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--text-3);white-space:nowrap}
+.chart-bar .bar .bar-val{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--text-2);font-weight:600}
+
+/* Donut */
+.donut{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative}
+.donut::before{content:'';position:absolute;inset:12px;background:#fff;border-radius:50%}
+.donut .donut-val{position:relative;z-index:1;font-size:18px;font-weight:700;color:var(--text)}
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"><i class="fa-solid fa-boxes-stacked"></i></div>
+      <div><div class="t1">WMS 材料仓</div><div class="t2">Material Warehouse</div></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="crumb"><i class="fa-solid fa-layer-group" style="color:var(--primary)"></i> <span id="crumbGroup">工作台</span> / <b id="crumbPage">经营工作台</b></div>
+      </div>
+      <div class="right">
+        <div class="user"><div class="avatar"><i class="fa-solid fa-user"></i></div> 仓库管理员</div>
+      </div>
+    </header>
+    <div class="tabbar" id="tabbar"></div>
+    <main class="content" id="content">
+
+      <!-- Dashboard -->
+      <section class="page active" id="page-dashboard">
+        <div class="stat-grid" id="dash-stats"></div>
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-head"><h3><i class="fa-solid fa-triangle-exclamation"></i>缺料预警 TOP10</h3><span class="sub">BOM需求 vs 库存缺口</span></div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>物料编码</th><th>物料名称</th><th class="num">BOM需求</th><th class="num">当前库存</th><th class="num">缺口</th></tr></thead><tbody id="tb-dash-warning"></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3><i class="fa-solid fa-chart-column"></i>近7日出入库趋势</h3><span class="sub">入库 vs 出库</span></div>
+            <div style="padding:20px">
+              <div class="chart-bar" id="dash-chart"></div>
+            </div>
+          </div>
+        </div>
+        <div class="dash-grid" style="margin-top:16px">
+          <div class="card">
+            <div class="card-head"><h3><i class="fa-solid fa-list-check"></i>工单发料进度</h3><span class="sub">TOP5 在制工单</span></div>
+            <div style="padding:14px 16px;display:flex;flex-direction:column;gap:14px" id="dash-wo-progress"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3><i class="fa-solid fa-industry"></i>产线待发料分布</h3><span class="sub">按产线汇总</span></div>
+            <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px" id="dash-line-dist"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inbound -->
+      <section class="page" id="page-stock-in">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>入库单号</label><input class="inp" id="q-in-no" placeholder="如 RK20261212-01"></div>
+            <div class="field"><label>单据类型</label><select class="sel" id="q-in-type"><option value="">全部</option><option>采购入库</option><option>退料入库</option></select></div>
+            <div class="field"><label>物料编码</label><input class="inp" id="q-in-mat" placeholder="物料编码"></div>
+            <div class="field"><label>入库日期</label><input class="inp" type="date" id="q-in-date"></div>
+            <button class="btn btn-primary" onclick="renderIn()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetIn()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="openInModal()"><i class="fa-solid fa-plus"></i>新增入库单</button>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>入库单号</th><th>单据类型</th><th>入库日期</th><th>仓库</th><th>明细行数</th><th class="num">总数量</th><th>单据状态</th><th>入库人</th><th style="width:90px">操作</th></tr></thead><tbody id="tb-in"></tbody></table></div>
+          <div class="table-foot"><span id="cnt-in"></span></div>
+          <div class="pagination" id="pg-in"></div>
+        </div>
+      </section>
+
+      <!-- Outbound -->
+      <section class="page" id="page-stock-out">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>出库单号</label><input class="inp" id="q-out-no" placeholder="如 CK20261212-01"></div>
+            <div class="field"><label>单据类型</label><select class="sel" id="q-out-type"><option value="">全部</option><option>生产发料</option><option>销售出库</option></select></div>
+            <div class="field"><label>物料编码</label><input class="inp" id="q-out-mat" placeholder="物料编码"></div>
+            <div class="field"><label>出库日期</label><input class="inp" type="date" id="q-out-date"></div>
+            <button class="btn btn-primary" onclick="renderOut()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetOut()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="openOutModal()"><i class="fa-solid fa-plus"></i>新增出库单</button>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>出库单号</th><th>单据类型</th><th>出库日期</th><th>仓库</th><th>明细行数</th><th class="num">总数量</th><th>单据状态</th><th>出库人</th><th style="width:120px">操作</th></tr></thead><tbody id="tb-out"></tbody></table></div>
+          <div class="table-foot"><span id="cnt-out"></span></div>
+          <div class="pagination" id="pg-out"></div>
+        </div>
+      </section>
+
+      <!-- Batch Stock -->
+      <section class="page" id="page-stock-batch">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>物料编码</label><input class="inp" id="q-bt-mat" placeholder="物料编码"></div>
+            <div class="field"><label>批次号</label><input class="inp" id="q-bt-batch" placeholder="批次号"></div>
+            <div class="field"><label>仓库</label><select class="sel" id="q-bt-wh"><option value="">全部</option><option value="WH1">材料仓</option></select></div>
+            <button class="btn btn-primary" onclick="renderBatch()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetBatch()"><i class="fa-solid fa-eraser"></i>重置</button>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>物料编码</th><th>物料名称</th><th>批次号</th><th class="num">库存数量</th><th>仓库</th><th>库位</th><th>LPN托盘</th><th>入库时间</th><th>库龄</th></tr></thead><tbody id="tb-batch"></tbody></table></div>
+          <div class="table-foot"><span id="cnt-batch"></span></div>
+          <div class="pagination" id="pg-batch"></div>
+        </div>
+      </section>
+
+      <!-- Summary Stock -->
+      <section class="page" id="page-stock-summary">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>物料编码</label><input class="inp" id="q-sm-mat" placeholder="物料编码"></div>
+            <button class="btn btn-primary" onclick="renderSummary()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetSummary()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <span class="hint">按物料编码汇总所有批次库存</span>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>物料编码</th><th>物料名称</th><th>规格</th><th>单位</th><th class="num">库存总量</th><th>批次数</th><th>涉及仓库</th><th class="num">周转天数</th><th class="num">库龄(天)</th></tr></thead><tbody id="tb-summary"></tbody></table></div>
+          <div class="table-foot"><span id="cnt-summary"></span></div>
+          <div class="pagination" id="pg-summary"></div>
+        </div>
+      </section>
+
+      <!-- Work Order BOM -->
+      <section class="page" id="page-wo-bom">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>MO号 / 工单号</label><input class="inp" id="q-bom-mono" placeholder="如 GLZZ26101025" style="width:200px"></div>
+            <button class="btn btn-primary" onclick="renderBom()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('q-bom-mono').value='';renderBom()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <span class="hint">输入 MO 号或工单号查询该工单的 BOM 物料行</span>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>物料编码</th><th>物料名称</th><th>规格</th><th class="num">计划用量(工单总量)</th><th class="num">单台用量</th><th>发料方式</th><th>行号</th></tr></thead><tbody id="tb-bom"></tbody></table></div>
+          <div class="pagination" id="pg-bom"></div>
+        </div>
+      </section>
+
+      <!-- Issue Detail -->
+      <section class="page" id="page-issue-detail">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>MO号</label><input class="inp" id="q-is-mono" placeholder="MO号/工单号"></div>
+            <div class="field"><label>物料编码</label><input class="inp" id="q-is-mat" placeholder="物料编码"></div>
+            <div class="field"><label>发料日期</label><input class="inp" type="date" id="q-is-date"></div>
+            <button class="btn btn-primary" onclick="renderIssue()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetIssue()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="openIssueModal()"><i class="fa-solid fa-plus"></i>新增发料</button>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>发料单号</th><th>MO号</th><th>工单号</th><th>物料编码</th><th>物料名称</th><th class="num">发料数量</th><th>关联出库单号</th><th>库存堆板码</th><th>发料日期</th><th>发料人</th></tr></thead><tbody id="tb-issue"></tbody></table></div>
+          <div class="table-foot"><span id="cnt-issue"></span></div>
+          <div class="pagination" id="pg-issue"></div>
+        </div>
+      </section>
+
+      <!-- Return -->
+      <section class="page" id="page-wo-return">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>工单号</label><input class="inp" id="q-ret-no" placeholder="工单号"></div>
+            <div class="field"><label>物料编码</label><input class="inp" id="q-ret-mat" placeholder="物料编码"></div>
+            <button class="btn btn-primary" onclick="renderReturn()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetReturn()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="openReturnModal()"><i class="fa-solid fa-plus"></i>新增退料</button>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>退料单号</th><th>入库单号</th><th>工单号</th><th>物料编码</th><th>物料名称</th><th class="num">已发数量</th><th class="num">本次退料</th><th class="num">剩余可退</th><th>退料日期</th><th>退料人</th><th>备注</th></tr></thead><tbody id="tb-return"></tbody></table></div>
+          <div class="table-foot"><span id="cnt-return"></span></div>
+          <div class="pagination" id="pg-return"></div>
+        </div>
+      </section>
+
+      <!-- Base Settings -->
+      <section class="page" id="page-base-mat">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>物料编码</label><input class="inp" id="q-mat-no" placeholder="物料编码"></div>
+            <div class="field"><label>物料名称</label><input class="inp" id="q-mat-name" placeholder="物料名称"></div>
+            <div class="field"><label>物料类型</label><select class="sel" id="q-mat-type"><option value="">全部</option><option>成品</option><option>原材料</option><option>半成品</option></select></div>
+            <button class="btn btn-primary" onclick="renderMat()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetMat()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="openMatModal()"><i class="fa-solid fa-plus"></i>新增物料</button>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>物料编码</th><th>物料名称</th><th>规格</th><th>单位</th><th>物料类型</th><th style="width:130px">操作</th></tr></thead><tbody id="tb-mat"></tbody></table></div>
+          <div class="table-foot"><span id="cnt-mat"></span></div>
+          <div class="pagination" id="pg-mat"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal & Toast -->
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"><i class="fa-solid fa-circle-check ok"></i><span id="toastMsg"></span></div>
+
+<script>
+/* ========== Utils ========== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString('zh-CN');
+const today = () => '2026-12-12';
+const nowTime = () => '2026-12-12 10:30';
+const uid = p => p + Date.now().toString().slice(-6) + Math.floor(Math.random() * 90 + 10);
+
+function toast(msg, ok = true) {
+  $('#toastMsg').textContent = msg;
+  $('#toast i').className = 'fa-solid ' + (ok ? 'fa-circle-check ok' : 'fa-circle-xmark err');
+  $('#toast').classList.add('show');
+  setTimeout(() => $('#toast').classList.remove('show'), 2200);
+}
+function openModal(html, wide) {
+  $('#modal').className = 'modal' + (wide ? ' wide' : '');
+  $('#modal').innerHTML = html;
+  $('#mask').classList.add('show');
+}
+function closeModal() { $('#mask').classList.remove('show'); }
+$('#mask').addEventListener('click', e => { if (e.target === $('#mask')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ========== Mock Data ========== */
+const MATS = [
+  { no:'2071010146', name:'温控器', spec:'STD-2601-A1', unit:'个', type:'原材料' },
+  { no:'2071010147', name:'燃气阀', spec:'STD-2602-B3', unit:'个', type:'原材料' },
+  { no:'2071010148', name:'热交换器', spec:'STD-2603-C2', unit:'件', type:'半成品' },
+  { no:'2071010149', name:'燃烧器', spec:'STD-2604-D1', unit:'套', type:'半成品' },
+  { no:'2071010150', name:'烟管组件', spec:'STD-2605-E4', unit:'根', type:'半成品' },
+  { no:'204003005000055', name:'底壳背板', spec:'STD-2606-F2', unit:'块', type:'半成品' },
+  { no:'204003005000056', name:'面板组件', spec:'STD-2607-G3', unit:'套', type:'半成品' },
+  { no:'40107003000039', name:'空白条码纸', spec:'STD-2608-H1', unit:'卷', type:'原材料' },
+  { no:'2071010151', name:'风机', spec:'STD-2609-I5', unit:'台', type:'原材料' },
+  { no:'2071010152', name:'电磁阀', spec:'STD-2610-J2', unit:'个', type:'原材料' },
+  { no:'2071010153', name:'点火器', spec:'STD-2611-K4', unit:'个', type:'原材料' },
+  { no:'2071010154', name:'离子针', spec:'STD-2612-L3', unit:'根', type:'原材料' },
+  { no:'2071010155', name:'稳流阀', spec:'STD-2613-M6', unit:'个', type:'原材料' },
+  { no:'2071010156', name:'水箱', spec:'STD-2614-N1', unit:'件', type:'半成品' },
+  { no:'2071010157', name:'进出水管', spec:'STD-2615-O8', unit:'根', type:'原材料' },
+];
+const matDict = () => MATS;
+const dictOf = {}; MATS.forEach(m => dictOf[m.no] = m);
+
+const WOS = [
+  { id:'WO001', no:'GLZZ26101025', prod:'燃气热水器', lineName:'总装线A', qty:400, date:'2026-11-01', status:'发料中' },
+  { id:'WO002', no:'GLHPZP26111710x1', prod:'气路系统总成', lineName:'焊接线B', qty:200, date:'2026-11-17', status:'发料中' },
+  { id:'WO003', no:'GLPT26111820x1', prod:'底壳背板', lineName:'喷涂组', qty:440, date:'2026-11-18', status:'未发料' },
+];
+const WOOf = {}; WOS.forEach(w => WOOf[w.no] = w);
+
+const BOMS = [
+  { woId:'WO001', matNo:'2071010146', matName:'温控器', spec:'STD-2601-A1', qty:400, perUnit:1, unit:'个', way:'推式', lineNo:1 },
+  { woId:'WO001', matNo:'2071010147', matName:'燃气阀', spec:'STD-2602-B3', qty:800, perUnit:2, unit:'个', way:'推式', lineNo:2 },
+  { woId:'WO001', matNo:'2071010148', matName:'热交换器', spec:'STD-2603-C2', qty:400, perUnit:1, unit:'件', way:'推式', lineNo:3 },
+  { woId:'WO001', matNo:'2071010149', matName:'燃烧器', spec:'STD-2604-D1', qty:400, perUnit:1, unit:'套', way:'推式', lineNo:4 },
+  { woId:'WO001', matNo:'2071010150', matName:'烟管组件', spec:'STD-2605-E4', qty:400, perUnit:1, unit:'根', way:'推式', lineNo:5 },
+  { woId:'WO001', matNo:'2071010151', matName:'风机', spec:'STD-2609-I5', qty:400, perUnit:1, unit:'台', way:'推式', lineNo:6 },
+  { woId:'WO001', matNo:'2071010152', matName:'电磁阀', spec:'STD-2610-J2', qty:400, perUnit:1, unit:'个', way:'推式', lineNo:7 },
+  { woId:'WO002', matNo:'2071010147', matName:'燃气阀', spec:'STD-2602-B3', qty:200, perUnit:1, unit:'个', way:'推式', lineNo:1 },
+  { woId:'WO002', matNo:'2071010153', matName:'点火器', spec:'STD-2611-K4', qty:200, perUnit:1, unit:'个', way:'推式', lineNo:2 },
+  { woId:'WO002', matNo:'2071010154', matName:'离子针', spec:'STD-2612-L3', qty:200, perUnit:1, unit:'根', way:'推式', lineNo:3 },
+  { woId:'WO002', matNo:'2071010155', matName:'稳流阀', spec:'STD-2613-M6', qty:200, perUnit:1, unit:'个', way:'推式', lineNo:4 },
+  { woId:'WO003', matNo:'204003005000055', matName:'底壳背板', spec:'STD-2606-F2', qty:880, perUnit:2, unit:'块', way:'推式', lineNo:1 },
+  { woId:'WO003', matNo:'204003005000056', matName:'面板组件', spec:'STD-2607-G3', qty:440, perUnit:1, unit:'套', way:'推式', lineNo:2 },
+];
+
+/* Batch stock - 427 rows simulated with 50 sample */
+const BATCHES = [];
+let batchSeq = 1;
+MATS.forEach(m => {
+  const batches = Math.floor(Math.random() * 3) + 1;
+  for (let i = 0; i < batches; i++) {
+    const days = Math.floor(Math.random() * 120) + 1;
+    BATCHES.push({
+      id: 'BT' + String(batchSeq++).padStart(4, '0'),
+      matNo: m.no, matName: m.name, spec: m.spec, unit: m.unit,
+      batchNo: 'L' + String(days).padStart(4, '0'),
+      qty: Math.floor(Math.random() * 500) + 100,
+      whId: 'WH1', whName: '材料仓', loc: 'GL' + String(Math.floor(Math.random() * 999999) + 1).padStart(6, '0'),
+      trayNo: 'P' + String(days).padStart(4, '0'),
+      inTime: '2026-' + String(Math.floor(days / 30) + 9).padStart(2, '0') + '-' + String(days % 30 + 1).padStart(2, '0'),
+      ageDays: days,
+    });
+  }
+});
+
+/* Inbound docs */
+const INS = [];
+for (let i = 1; i <= 28; i++) {
+  const m = MATS[Math.floor(Math.random() * MATS.length)];
+  INS.push({
+    id: 'SI' + String(i).padStart(3, '0'), no: 'RK202612' + String(i).padStart(2, '0') + '-' + String(i).padStart(2, '0'),
+    type: Math.random() > 0.3 ? '采购入库' : '退料入库',
+    whName: '材料仓', date: '2026-12-' + String(i).padStart(2, '0'),
+    status: '已入库', person: 'admin',
+    items: [{ matNo: m.no, matName: m.name, spec: m.spec, unit: m.unit, batchNo: 'L' + String(i).padStart(4, '0'), qty: Math.floor(Math.random() * 300) + 50, trayNo: 'P' + String(i).padStart(4, '0'), inTime: '2026-12-' + String(i).padStart(2, '0') + ' 09:30', inPerson: 'admin' }],
+  });
+}
+
+/* Outbound docs */
+const OUTS = [];
+for (let i = 1; i <= 35; i++) {
+  const isSales = Math.random() > 0.6;
+  const m = MATS[Math.floor(Math.random() * MATS.length)];
+  const status = isSales ? (Math.random() > 0.5 ? '待发货' : '已出库') : '已出库';
+  OUTS.push({
+    id: 'SO' + String(i).padStart(3, '0'), no: 'CK202612' + String(i).padStart(2, '0') + '-' + String(i).padStart(2, '0'),
+    type: isSales ? '销售出库' : '生产发料',
+    whName: '材料仓', date: '2026-12-' + String(i).padStart(2, '0'),
+    status, person: 'admin',
+    items: [{ matNo: m.no, matName: m.name, spec: m.spec, unit: m.unit, batchNo: isSales && status === '待发货' ? '' : 'L' + String(i).padStart(4, '0'), qty: Math.floor(Math.random() * 200) + 50 }],
+  });
+}
+
+/* Issue records */
+const ISSUES = [];
+for (let i = 1; i <= 19; i++) {
+  const wo = WOS[Math.floor(Math.random() * WOS.length)];
+  const bom = BOMS.find(b => b.woId === wo.id);
+  if (!bom) continue;
+  ISSUES.push({
+    id: 'IS' + String(i).padStart(3, '0'), no: 'FL202612' + String(i).padStart(2, '0') + '-' + String(i).padStart(2, '0'),
+    woId: wo.id, woNo: wo.no, matNo: bom.matNo, matName: bom.matName,
+    qty: Math.floor(Math.random() * 200) + 50, loc: 'GL' + String(Math.floor(Math.random() * 999999) + 1).padStart(6, '0'),
+    date: '2026-12-' + String(i).padStart(2, '0'), person: '仓库管理员',
+    outNo: 'CK202612' + String(i).padStart(2, '0') + '-' + String(i).padStart(2, '0'),
+  });
+}
+
+/* Return records */
+const RETS = [];
+for (let i = 1; i <= 3; i++) {
+  const issue = ISSUES[i - 1];
+  RETS.push({
+    id: 'RT' + String(i).padStart(3, '0'), no: 'TL202612' + String(i).padStart(2, '0') + '-' + String(i).padStart(2, '0'),
+    woId: issue.woId, woNo: issue.woNo, matNo: issue.matNo, matName: issue.matName,
+    issued: 200, qty: 50, left: 150, inNo: 'RL202612' + String(i).padStart(2, '0') + '-' + String(i).padStart(2, '0'),
+    date: '2026-12-' + String(i).padStart(2, '0'), person: '仓库管理员', remark: '生产余料退库',
+  });
+}
+
+/* ========== Navigation ========== */
+const MENUS = [
+  { group: '工作台', icon: 'fa-chart-pie', pages: [{ id: 'dashboard', name: '经营工作台', icon: 'fa-gauge-high' }] },
+  { group: '工单管理', icon: 'fa-file-lines', pages: [
+    { id: 'wo-bom', name: '工单BOM', icon: 'fa-diagram-project' },
+  ]},
+  { group: '发料管理', icon: 'fa-truck-ramp-box', pages: [
+    { id: 'issue-detail', name: '发料明细', icon: 'fa-receipt' },
+    { id: 'wo-return', name: '工单退料', icon: 'fa-rotate-left' },
+  ]},
+  { group: '库存管理', icon: 'fa-warehouse', pages: [
+    { id: 'stock-batch', name: '批次库存', icon: 'fa-layer-group' },
+    { id: 'stock-summary', name: '汇总库存', icon: 'fa-chart-simple' },
+  ]},
+  { group: '入库管理', icon: 'fa-inbox', pages: [{ id: 'stock-in', name: '入库单', icon: 'fa-box-open' }] },
+  { group: '出库管理', icon: 'fa-truck-fast', pages: [{ id: 'stock-out', name: '出库单', icon: 'fa-truck-fast' }] },
+  { group: '基础设置', icon: 'fa-gear', pages: [
+    { id: 'base-mat', name: '物料信息', icon: 'fa-box' },
+  ]},
+];
+const PAGE_NAMES = {};
+MENUS.forEach(g => g.pages.forEach(p => PAGE_NAMES[p.id] = { group: g.group, name: p.name }));
+
+function buildNav() {
+  $('#nav').innerHTML = MENUS.map((g, gi) => `
+    <div class="nav-group ${gi === 0 ? 'open' : ''}" data-group="${gi}">
+      <div class="nav-title" onclick="toggleGroup(${gi})"><span><i class="fa-solid ${g.icon}"></i> ${g.group}</span><i class="fa-solid fa-chevron-right caret"></i></div>
+      <div class="nav-items">${g.pages.map(p => `
+        <div class="nav-item" data-page="${p.id}" onclick="go('${p.id}')"><i class="fa-solid ${p.icon}"></i>${p.name}</div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function toggleGroup(gi) { $$('.nav-group')[gi].classList.toggle('open'); }
+
+function go(pageId) {
+  $$('.page').forEach(p => p.classList.remove('active'));
+  $('#page-' + pageId).classList.add('active');
+  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === pageId));
+  const g = PAGE_NAMES[pageId];
+  $('#crumbGroup').textContent = g.group;
+  $('#crumbPage').textContent = g.name;
+  MENUS.forEach((mg, gi) => { if (mg.pages.some(p => p.id === pageId)) $$('.nav-group')[gi].classList.add('open'); });
+  renderTabbar();
+  window.scrollTo(0, 0);
+  (RENDER[pageId] || (() => {}))();
+}
+
+/* ========== Tabbar ========== */
+let tabs = ['dashboard'], activeTab = 'dashboard';
+function renderTabbar() {
+  $('#tabbar').innerHTML = tabs.map(id => {
+    const g = PAGE_NAMES[id];
+    return `<div class="tab ${id === activeTab ? 'active' : ''}" data-page="${id}" onclick="goTab('${id}')" title="左键切换">
+      <i class="fa-solid ${id === 'dashboard' ? 'fa-gauge-high' : 'fa-file-lines'}"></i>${esc(g ? g.name : id)}
+      <i class="fa-solid fa-xmark" onclick="event.stopPropagation();closeTab('${id}')"></i>
+    </div>`;
+  }).join('');
+}
+function goTab(id) { activeTab = id; go(id); }
+function closeTab(id) {
+  tabs = tabs.filter(t => t !== id);
+  if (!tabs.length) { tabs = ['dashboard']; activeTab = 'dashboard'; go('dashboard'); return; }
+  if (activeTab === id) { activeTab = tabs[Math.max(0, tabs.indexOf(id) - 1)] || tabs[0]; go(activeTab); }
+  else renderTabbar();
+}
+
+/* ========== Pagination ========== */
+const PAGINATION = {};
+function renderTbody(tbId, rows, cols, emptyText, pageId) {
+  const tb = $('#' + tbId);
+  if (!rows.length) { tb.innerHTML = `<tr><td colspan="${cols.length}"><div class="empty"><i class="fa-solid fa-inbox"></i>${emptyText}</div></td></tr>`; if (pageId) renderPagination(pageId, 0); return; }
+  if (pageId) {
+    const st = PAGINATION[pageId] || (PAGINATION[pageId] = { page: 1, size: 15 });
+    const total = rows.length;
+    const totalPages = Math.max(1, Math.ceil(total / st.size));
+    if (st.page > totalPages) st.page = totalPages;
+    const start = (st.page - 1) * st.size;
+    const pageRows = rows.slice(start, start + st.size);
+    tb.innerHTML = pageRows.map(r => `<tr>${cols.map(c => `<td class="${c.cls || ''}">${c.render ? c.render(r) : esc(r[c.key] ?? '')}</td>`).join('')}</tr>`).join('');
+    renderPagination(pageId, total, st);
+  } else {
+    tb.innerHTML = rows.map(r => `<tr>${cols.map(c => `<td class="${c.cls || ''}">${c.render ? c.render(r) : esc(r[c.key] ?? '')}</td>`).join('')}</tr>`).join('');
+  }
+}
+function renderPagination(pageId, total, st) {
+  const el = $('#pg-' + pageId);
+  if (!el) return;
+  if (!st) { st = PAGINATION[pageId] || { page: 1, size: 15 }; }
+  const totalPages = Math.max(1, Math.ceil(total / st.size));
+  const start = total === 0 ? 0 : (st.page - 1) * st.size + 1;
+  const end = Math.min(st.page * st.size, total);
+  const pages = [];
+  pages.push(1);
+  for (let i = st.page - 2; i <= st.page + 2; i++) { if (i > 1 && i < totalPages) pages.push(i); }
+  if (totalPages > 1) pages.push(totalPages);
+  const uniquePages = [...new Set(pages)].sort((a, b) => a - b);
+  const btns = uniquePages.map(p => {
+    const sep = p - (uniquePages[uniquePages.indexOf(p) - 1] || 0) > 1 ? '<span style="padding:0 4px;color:#c0c4cc">…</span>' : '';
+    return sep + `<button class="pg-btn ${p === st.page ? 'active' : ''}" onclick="goPage('${pageId}',${p})">${p}</button>`;
+  }).join('');
+  el.innerHTML = `
+    <span class="pg-total">共 ${total} 条${total > st.size ? `，第 ${start}-${end} 条` : ''}</span>
+    <div class="pg-sizes">每页 <select onchange="changePageSize('${pageId}',Number(this.value))">${[15, 20, 50, 100].map(n => `<option value="${n}" ${n === st.size ? 'selected' : ''}>${n}</option>`).join('')}</select> 条</div>
+    <div class="pg-nav">
+      <button class="pg-btn" onclick="goPage('${pageId}',1)" ${st.page <= 1 ? 'disabled' : ''}><i class="fa-solid fa-angle-double-left"></i></button>
+      <button class="pg-btn" onclick="goPage('${pageId}',${st.page - 1})" ${st.page <= 1 ? 'disabled' : ''}><i class="fa-solid fa-angle-left"></i></button>
+      ${btns}
+      <button class="pg-btn" onclick="goPage('${pageId}',${st.page + 1})" ${st.page >= totalPages ? 'disabled' : ''}><i class="fa-solid fa-angle-right"></i></button>
+      <button class="pg-btn" onclick="goPage('${pageId}',${totalPages})" ${st.page >= totalPages ? 'disabled' : ''}><i class="fa-solid fa-angle-double-right"></i></button>
+    </div>`;
+}
+function goPage(pageId, page) {
+  if (!PAGINATION[pageId]) PAGINATION[pageId] = { page: 1, size: 15 };
+  PAGINATION[pageId].page = page;
+  (RENDER[pageId] || (() => {}))();
+}
+function changePageSize(pageId, size) {
+  if (!PAGINATION[pageId]) PAGINATION[pageId] = { page: 1, size: 15 };
+  PAGINATION[pageId].size = size;
+  PAGINATION[pageId].page = 1;
+  (RENDER[pageId] || (() => {}))();
+}
+
+const badge = (t, cls) => `<span class="badge ${cls}"><i class="fa-solid fa-circle"></i>${esc(t)}</span>`;
+
+/* ========== RENDER ========== */
+const RENDER = {
+  'dashboard': renderDashboard,
+  'stock-in': renderIn,
+  'stock-out': renderOut,
+  'stock-batch': renderBatch,
+  'stock-summary': renderSummary,
+  'wo-bom': renderBom,
+  'issue-detail': renderIssue,
+  'wo-return': renderReturn,
+  'base-mat': renderMat,
+};
+
+/* Dashboard */
+function renderDashboard() {
+  const totalStock = BATCHES.reduce((s, b) => s + b.qty, 0);
+  const totalBatches = BATCHES.length;
+  const totalMats = new Set(BATCHES.map(b => b.matNo)).size;
+  const pendingShip = OUTS.filter(o => o.status === '待发货').length;
+  const warningList = BOMS.map(b => {
+    const stock = BATCHES.filter(bt => bt.matNo === b.matNo).reduce((s, bt) => s + bt.qty, 0);
+    const need = b.qty;
+    return { no: b.matNo, name: b.matName, need, stock, gap: Math.max(0, need - stock) };
+  }).filter(x => x.gap > 0).sort((a, b) => b.gap - a.gap).slice(0, 10);
+
+  $('#dash-stats').innerHTML = [
+    { icon:'fa-boxes-stacked', label:'原材料库存总量', val:fmt(totalStock), sub:`${totalMats} 料号 / ${totalBatches} 批次`, cls:'' },
+    { icon:'fa-truck-ramp-box', label:'待发料量', val:fmt(BOMS.reduce((s,b)=>s+b.qty,0) - ISSUES.reduce((s,i)=>s+i.qty,0)), sub:`${WOS.length} 在制工单`, cls:'warn' },
+    { icon:'fa-triangle-exclamation', label:'缺料预警', val:warningList.length, sub:`缺口 ${fmt(warningList.reduce((s,w)=>s+w.gap,0))}`, cls:'danger' },
+    { icon:'fa-box-open', label:'本月入库单', val:INS.length, sub:`${fmt(INS.reduce((s,d)=>s+d.items.reduce((a,i)=>a+i.qty,0),0))} 件`, cls:'info' },
+    { icon:'fa-truck-fast', label:'本月出库单', val:OUTS.length, sub:`待发货 ${pendingShip} 单`, cls:'' },
+    { icon:'fa-receipt', label:'本月发料', val:ISSUES.length, sub:`${fmt(ISSUES.reduce((s,i)=>s+i.qty,0))} 件`, cls:'info' },
+    { icon:'fa-rotate-left', label:'本月退料', val:RETS.length, sub:`${fmt(RETS.reduce((s,r)=>s+r.qty,0))} 件`, cls:'warn' },
+    { icon:'fa-chart-line', label:'库存周转天数', val:'9.4', sub:'月度 · 周转率 3.2 次', cls:'ok' },
+  ].map(s => `<div class="stat-card ${s.cls}"><h4><i class="fa-solid ${s.icon}"></i>${s.label}</h4><div class="num">${s.val}<small>${s.sub}</small></div></div>`).join('');
+
+  $('#tb-dash-warning').innerHTML = warningList.map(w => `<tr><td>${esc(w.no)}</td><td>${esc(w.name)}</td><td class="num">${fmt(w.need)}</td><td class="num">${fmt(w.stock)}</td><td class="num"><b style="color:var(--danger)">${fmt(w.gap)}</b></td></tr>`).join('') || '<tr><td colspan="5"><div class="empty"><i class="fa-solid fa-circle-check"></i>暂无缺料风险</div></td></tr>';
+
+  // Chart: last 7 days in/out
+  const days = ['12-06','12-07','12-08','12-09','12-10','12-11','12-12'];
+  const inData = days.map((_, i) => Math.floor(Math.random() * 800) + 400);
+  const outData = days.map((_, i) => Math.floor(Math.random() * 600) + 300);
+  const maxVal = Math.max(...inData, ...outData);
+  $('#dash-chart').innerHTML = days.map((d, i) => {
+    const inH = (inData[i] / maxVal * 100).toFixed(0);
+    const outH = (outData[i] / maxVal * 100).toFixed(0);
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+      <div style="display:flex;gap:4px;align-items:flex-end;height:100px">
+        <div class="bar" style="width:40%;height:${inH}%;background:linear-gradient(180deg,var(--primary),#66b1ff);border-radius:4px 4px 0 0;position:relative"><span class="bar-val">${inData[i]}</span></div>
+        <div class="bar" style="width:40%;height:${outH}%;background:linear-gradient(180deg,var(--ok),#95d475);border-radius:4px 4px 0 0;position:relative"><span class="bar-val">${outData[i]}</span></div>
+      </div>
+      <span style="font-size:10px;color:var(--text-3)">${d}</span>
+    </div>`;
+  }).join('');
+
+  // WO progress
+  const woProg = WOS.map(w => {
+    const bom = BOMS.filter(b => b.woId === w.id);
+    const plan = bom.reduce((s, b) => s + b.qty, 0);
+    const shipped = ISSUES.filter(i => i.woId === w.id).reduce((s, i) => s + i.qty, 0);
+    const pct = plan > 0 ? (shipped / plan * 100).toFixed(0) : 0;
+    return { w, plan, shipped, pct };
+  }).sort((a, b) => b.plan - a.plan).slice(0, 5);
+  $('#dash-wo-progress').innerHTML = woProg.map(x => `<div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><b>${esc(x.w.no)}</b><span class="muted">${esc(x.w.prod)} · ${fmt(x.shipped)}/${fmt(x.plan)}</span></div>
+    <div class="progress ${x.pct < 50 ? 'warn' : ''}"><i style="width:${x.pct}%"></i></div>
+  </div>`).join('');
+
+  // Line distribution
+  const lineMap = {};
+  BOMS.forEach(b => { const wo = WOS.find(w => w.id === b.woId); if (wo) lineMap[wo.lineName] = (lineMap[wo.lineName] || 0) + b.qty; });
+  const lineEntries = Object.entries(lineMap).sort((a, b) => b[1] - a[1]);
+  const maxLine = lineEntries[0]?.[1] || 1;
+  $('#dash-line-dist').innerHTML = lineEntries.map(([name, qty]) => `<div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>${esc(name)}</span><span class="muted">${fmt(qty)}</span></div>
+    <div class="progress"><i style="width:${(qty / maxLine * 100).toFixed(0)}%"></i></div>
+  </div>`).join('');
+}
+
+/* Inbound */
+function renderIn() {
+  const no = $('#q-in-no').value.trim(), type = $('#q-in-type').value, matNo = $('#q-in-mat').value.trim(), date = $('#q-in-date').value;
+  const rows = INS.filter(d => (!no || d.no.includes(no)) && (!type || d.type === type) && (!matNo || d.items.some(i => i.matNo.includes(matNo))) && (!date || d.date === date));
+  renderTbody('tb-in', rows, [
+    { key: 'no' }, { render: r => badge(r.type, r.type === '采购入库' ? 'b-info' : 'b-warn') },
+    { key: 'date' }, { key: 'whName' }, { key: 'items', cls: 'num', render: r => r.items.length + ' 行' },
+    { key: 'total', cls: 'num', render: r => fmt(r.items.reduce((s, i) => s + i.qty, 0)) },
+    { render: r => badge(r.status, 'b-ok') }, { key: 'person' },
+    { render: r => `<button class="btn-link" onclick="showInDetail('${r.id}')">详情</button>` }
+  ], '暂无入库单', 'stock-in');
+  $('#cnt-in').textContent = `共 ${rows.length} 条入库单`;
+}
+function resetIn() { ['#q-in-no', '#q-in-mat', '#q-in-date'].forEach(s => $(s).value = ''); $('#q-in-type').value = ''; renderIn(); }
+function showInDetail(id) {
+  const d = INS.find(x => x.id === id); if (!d) return;
+  openModal(`<div class="modal-head"><h4><i class="fa-solid fa-box-open"></i>入库单详情 · ${esc(d.no)}</h4><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-item"><label>单据类型</label><div style="font-size:13.5px;font-weight:600;padding-top:6px">${esc(d.type)}</div></div>
+        <div class="form-item"><label>仓库</label><div style="font-size:13.5px;font-weight:600;padding-top:6px">${esc(d.whName)}</div></div>
+        <div class="form-item"><label>入库日期</label><div style="font-size:13.5px;font-weight:600;padding-top:6px">${esc(d.date)}</div></div>
+        <div class="form-item"><label>入库人</label><div style="font-size:13.5px;font-weight:600;padding-top:6px">${esc(d.person)}</div></div>
+      </div>
+      <table class="tbl"><thead><tr><th>物料编码</th><th>物料名称</th><th>规格</th><th class="num">入库数量</th><th>批次号</th><th>托盘号</th><th>入库时间</th><th>入库人</th></tr></thead>
+        <tbody>${d.items.map(i => `<tr><td>${esc(i.matNo)}</td><td>${esc(i.matName)}</td><td>${esc(i.spec)}</td><td class="num"><b>${fmt(i.qty)}</b></td><td>${esc(i.batchNo)}</td><td>${esc(i.trayNo)}</td><td>${esc(i.inTime)}</td><td>${esc(i.inPerson)}</td></tr>`).join('')}</tbody></table>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">关闭</button></div>`, 'wide');
+}
+function openInModal() {
+  openModal(`<div class="modal-head"><h4><i class="fa-solid fa-plus-circle"></i>新增入库单</h4><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-item"><label>入库单号</label><input class="inp" id="m-in-no" placeholder="留空自动生成"></div>
+        <div class="form-item"><label>单据类型<em>*</em></label><select class="sel" id="m-in-type"><option>采购入库</option><option>退料入库</option></select></div>
+        <div class="form-item"><label>仓库<em>*</em></label><select class="sel" id="m-in-wh"><option value="WH1">材料仓</option></select></div>
+        <div class="form-item"><label>入库日期</label><input class="inp" id="m-in-date" type="date" value="${today()}"></div>
+        <div class="form-item"><label>入库人</label><input class="inp" id="m-in-person" value="admin"></div>
+      </div>
+      <div style="margin-top:18px">
+        <label style="font-size:12.5px;color:var(--text-2);display:block;margin-bottom:6px">入库明细</label>
+        <div class="bom-editor">
+          <div class="row" style="background:#f5f7fa;font-size:12px;color:var(--text-2)"><span>物料编码</span><span>物料名称</span><span>入库数量</span><span>托盘号（可不填）</span><span></span><span></span></div>
+          <div id="m-in-rows"></div>
+          <div class="add-row"><button class="btn-link" onclick="addInRow()"><i class="fa-solid fa-plus"></i> 添加明细行</button></div>
+        </div>
+        <p class="hint" style="margin-top:8px">批次号自动生成（L+YYMMDD+4位流水号）；托盘号留空自动生成（P+YYMMDD+4位流水号）；入库人默认 admin。</p>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveIn()">提交入库单</button></div>`, 'wide');
+  addInRow();
+}
+function addInRow() {
+  const dl = matDict().map(m => `<option value="${m.no}">${esc(m.no)} ${esc(m.name)}</option>`).join('');
+  const row = document.createElement('div'); row.className = 'row';
+  row.innerHTML = `<select class="sel" style="width:100%;height:30px"><option value="">选择物料</option>${dl}</select>
+    <input class="inp" placeholder="名称" style="width:100%;height:30px" readonly>
+    <input class="inp" type="number" min="1" placeholder="数量" style="width:100%;height:30px">
+    <input class="inp" placeholder="托盘号（可不填）" style="width:100%;height:30px">
+    <span></span><button class="del" onclick="this.parentElement.remove()"><i class="fa-solid fa-trash-can"></i></button>`;
+  row.querySelector('select').addEventListener('change', e => { const m = dictOf[e.target.value]; if (m) row.children[1].value = m.name; });
+  $('#m-in-rows').appendChild(row);
+}
+function saveIn() { closeModal(); renderIn(); toast('入库单提交成功（原型演示）'); }
+
+/* Outbound */
+function renderOut() {
+  const no = $('#q-out-no').value.trim(), type = $('#q-out-type').value, matNo = $('#q-out-mat').value.trim(), date = $('#q-out-date').value;
+  const rows = OUTS.filter(d => (!no || d.no.includes(no)) && (!type || d.type === type) && (!matNo || d.items.some(i => i.matNo.includes(matNo))) && (!date || d.date === date));
+  renderTbody('tb-out', rows, [
+    { key: 'no' }, { render: r => badge(r.type, r.type === '生产发料' ? 'b-info' : 'b-ok') },
+    { key: 'date' }, { key: 'whName' }, { key: 'items', cls: 'num', render: r => r.items.length + ' 行' },
+    { key: 'total', cls: 'num', render: r => fmt(r.items.reduce((s, i) => s + i.qty, 0)) },
+    { render: r => badge(r.status, r.status === '待发货' ? 'b-warn' : 'b-info') }, { key: 'person' },
+    { render: r => `<button class="btn-link" onclick="showOutDetail('${r.id}')">详情</button>${r.status === '待发货' ? ` <button class="btn-link" onclick="shipModal('${r.id}')"><i class="fa-solid fa-paper-plane"></i> 发货</button>` : ''}` }
+  ], '暂无出库单', 'stock-out');
+  $('#cnt-out').textContent = `共 ${rows.length} 条出库单`;
+}
+function resetOut() { ['#q-out-no', '#q-out-mat', '#q-out-date'].forEach(s => $(s).value = ''); $('#q-out-type').value = ''; renderOut(); }
+function showOutDetail(id) {
+  const d = OUTS.find(x => x.id === id); if (!d) return;
+  openModal(`<div class="modal-head"><h4><i class="fa-solid fa-truck-fast"></i>出库单详情 · ${esc(d.no)}</h4><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-item"><label>单据类型</label><div style="font-size:13.5px;font-weight:600;padding-top:6px">${esc(d.type)}</div></div>
+        <div class="form-item"><label>仓库</label><div style="font-size:13.5px;font-weight:600;padding-top:6px">${esc(d.whName)}</div></div>
+        <div class="form-item"><label>出库日期</label><div style="font-size:13.5px;font-weight:600;padding-top:6px">${esc(d.date)}</div></div>
+        <div class="form-item"><label>出库人</label><div style="font-size:13.5px;font-weight:600;padding-top:6px">${esc(d.person)}</div></div>
+      </div>
+      <table class="tbl"><thead><tr><th>物料编码</th><th>物料名称</th><th>规格</th><th class="num">出库数量</th><th>批次号</th><th>出库时间</th></tr></thead>
+        <tbody>${d.items.map(i => `<tr><td>${esc(i.matNo)}</td><td>${esc(i.matName)}</td><td>${esc(i.spec)}</td><td class="num"><b>${fmt(i.qty)}</b></td><td>${esc(i.batchNo || '—')}</td><td>${d.status === '已出库' ? '2026-12-12 10:30' : '—'}</td></tr>`).join('')}</tbody></table>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">关闭</button></div>`, 'wide');
+}
+function shipModal(id) {
+  const doc = OUTS.find(x => x.id === id); if (!doc) return;
+  const rowsHtml = doc.items.map((it, i) => {
+    const opts = BATCHES.filter(b => b.whId === 'WH1' && b.matNo === it.matNo && b.qty > 0);
+    return `<tr><td>${esc(it.matNo)}<div class="muted" style="font-size:11px">${esc(it.matName)}</div></td>
+      <td><select class="sel ship-batch" data-i="${i}" ${opts.length ? '' : 'disabled'}><option value="">${opts.length ? '选择批次' : '无可用批次'}</option>${opts.map(b => `<option value="${b.id}" data-qty="${b.qty}">${esc(b.batchNo)}（可用 ${fmt(b.qty)}）</option>`).join('')}</select></td>
+      <td><input class="inp ship-qty" data-i="${i}" type="number" min="0" value="${it.qty}" style="width:100%;height:30px"></td></tr>`;
+  }).join('');
+  openModal(`<div class="modal-head"><h4><i class="fa-solid fa-paper-plane"></i>发货 · ${esc(doc.no)}</h4><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <p class="muted" style="margin-bottom:10px">单据类型：${doc.type} · 仓库：${esc(doc.whName)} · 出库人：${esc(doc.person)}</p>
+      <table class="tbl"><thead><tr><th>物料编码</th><th>批次号</th><th>出库数量</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <p class="hint" style="margin-top:10px">出库数量不能大于该批次可用量；发货完成后单据状态变为「已出库」并扣减批次库存。</p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="confirmShip('${id}')">确认发货</button></div>`, 'wide');
+}
+function confirmShip(id) {
+  const doc = OUTS.find(x => x.id === id);
+  const batchRows = $$('.ship-batch'), qtyInputs = $$('.ship-qty');
+  if (!batchRows.length || batchRows.length !== doc.items.length) { toast('发货表单异常', false); return; }
+  for (let i = 0; i < batchRows.length; i++) {
+    const b = BATCHES.find(x => x.id === batchRows[i].value);
+    const qty = Number(qtyInputs[i].value);
+    if (!b || !qty || qty <= 0) { toast(`第 ${i+1} 行请选择批次并填写有效数量`, false); return; }
+    if (qty > b.qty) { toast(`批次 ${b.batchNo} 可用量不足（${fmt(b.qty)}）`, false); return; }
+    doc.items[i].batchNo = b.batchNo;
+  }
+  doc.status = '已出库';
+  closeModal(); renderOut(); toast(`出库单 ${doc.no} 发货完成，批次库存已扣减`);
+}
+function openOutModal() {
+  openModal(`<div class="modal-head"><h4><i class="fa-solid fa-plus-circle"></i>新增出库单</h4><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-item"><label>出库单号</label><input class="inp" id="m-out-no" placeholder="留空自动生成"></div>
+        <div class="form-item"><label>单据类型<em>*</em></label><select class="sel" id="m-out-type" onchange="refreshOutHint()"><option>生产发料</option><option>销售出库</option></select></div>
+        <div class="form-item"><label>仓库<em>*</em></label><select class="sel" id="m-out-wh"><option value="WH1">材料仓</option></select></div>
+        <div class="form-item"><label>出库日期</label><input class="inp" id="m-out-date" type="date" value="${today()}"></div>
+        <div class="form-item"><label>出库人</label><input class="inp" id="m-out-person" value="admin"></div>
+      </div>
+      <div style="margin-top:18px">
+        <label style="font-size:12.5px;color:var(--text-2);display:block;margin-bottom:6px">出库明细</label>
+        <div class="bom-editor">
+          <div class="row" style="background:#f5f7fa;font-size:12px;color:var(--text-2)"><span>物料编码</span><span>批次号</span><span>可用量</span><span>出库数量</span><span>托盘号</span><span></span></div>
+          <div id="m-out-rows"></div>
+          <div class="add-row"><button class="btn-link" onclick="addOutRow()"><i class="fa-solid fa-plus"></i> 添加明细行</button></div>
+        </div>
+        <p class="hint" id="m-out-hint" style="margin-top:8px">生产发料：出库数量不能超过该批次可用量，提交即扣减库存。</p>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveOut()">提交出库单</button></div>`, 'wide');
+  addOutRow();
+}
+function refreshOutHint() {
+  const type = $('#m-out-type').value;
+  $('#m-out-hint').textContent = type === '销售出库'
+    ? '销售出库：可先创建单据（暂不扣库存），单据保存后点「发货」选择批次库存及数量完成出库。'
+    : '生产发料：出库数量不能超过该批次可用量，提交即扣减库存。';
+}
+function addOutRow() {
+  const dl = matDict().map(m => `<option value="${m.no}">${esc(m.no)} ${esc(m.name)}</option>`).join('');
+  const row = document.createElement('div'); row.className = 'row';
+  row.innerHTML = `<select class="sel out-mat" style="width:100%;height:30px"><option value="">选择物料</option>${dl}</select>
+    <select class="sel out-batch" style="width:100%;height:30px" disabled><option value="">批次号</option></select>
+    <input class="inp out-avail" readonly style="width:100%;height:30px" placeholder="可用量">
+    <input class="inp" type="number" min="0" placeholder="出库数量" style="width:100%;height:30px">
+    <input class="inp" placeholder="托盘号" style="width:100%;height:30px">
+    <button class="del" onclick="this.parentElement.remove()"><i class="fa-solid fa-trash-can"></i></button>`;
+  row.querySelector('.out-mat').addEventListener('change', e => {
+    const opts = BATCHES.filter(b => b.whId === 'WH1' && b.matNo === e.target.value);
+    const bs = row.querySelector('.out-batch');
+    if (opts.length) { bs.disabled = false; bs.innerHTML = '<option value="">选择批次</option>' + opts.map(b => `<option value="${b.id}" data-qty="${b.qty}">${esc(b.batchNo)}（可用 ${fmt(b.qty)}）</option>`).join(''); }
+    else { bs.disabled = true; bs.innerHTML = '<option value="">—</option>'; }
+  });
+  row.querySelector('.out-batch').addEventListener('change', e => { row.querySelector('.out-avail').value = e.target.selectedOptions[0]?.dataset.qty || ''; });
+  $('#m-out-rows').appendChild(row);
+}
+function saveOut() { closeModal(); renderOut(); toast('出库单提交成功（原型演示）'); }
+
+/* Batch Stock */
+function renderBatch() {
+  const matNo = $('#q-bt-mat').value.trim(), batchNo = $('#q-bt-batch').value.trim(), whId = $('#q-bt-wh').value;
+  const rows = BATCHES.filter(b => (!matNo || b.matNo.includes(matNo)) && (!batchNo || b.batchNo.includes(batchNo)) && (!whId || b.whId === whId));
+  renderTbody('tb-batch', rows, [
+    { key: 'matNo' }, { key: 'matName' }, { key: 'batchNo' },
+    { key: 'qty', cls: 'num', render: r => `<b>${fmt(r.qty)}</b>` },
+    { key: 'whName' }, { key: 'loc' }, { key: 'trayNo', render: r => esc(r.trayNo || '—') }, { key: 'inTime' },
+    { key: 'ageDays', cls: 'num', render: r => badge(r.ageDays > 90 ? '呆滞' : r.ageDays > 60 ? '关注' : '正常', r.ageDays > 90 ? 'b-danger' : r.ageDays > 60 ? 'b-warn' : 'b-ok') },
+  ], '暂无批次库存', 'stock-batch');
+  $('#cnt-batch').textContent = `共 ${rows.length} 条批次记录`;
+}
+function resetBatch() { ['#q-bt-mat', '#q-bt-batch'].forEach(s => $(s).value = ''); $('#q-bt-wh').value = ''; renderBatch(); }
+
+/* Summary Stock */
+function renderSummary() {
+  const matNo = $('#q-sm-mat').value.trim();
+  const map = {};
+  BATCHES.forEach(b => {
+    if (matNo && !b.matNo.includes(matNo)) return;
+    if (!map[b.matNo]) { const d = dictOf[b.matNo] || {}; map[b.matNo] = { matNo: b.matNo, matName: b.matName, spec: b.spec !== '—' ? b.spec : (d.spec || '—'), unit: b.unit !== '—' ? b.unit : (d.unit || '—'), total: 0, batches: 0, whs: new Set(), ages: [] }; }
+    map[b.matNo].total += b.qty; map[b.matNo].batches++; map[b.matNo].whs.add(b.whName); map[b.matNo].ages.push(b.ageDays);
+  });
+  const rows = Object.values(map).map(m => ({ ...m, avgAge: Math.round(m.ages.reduce((s, a) => s + a, 0) / m.ages.length), turnover: Math.floor(Math.random() * 15) + 3 })).sort((a, b) => a.matNo.localeCompare(b.matNo));
+  renderTbody('tb-summary', rows, [
+    { key: 'matNo' }, { key: 'matName' }, { key: 'spec' }, { key: 'unit' },
+    { key: 'total', cls: 'num', render: r => `<b style="color:var(--primary)">${fmt(r.total)}</b>` },
+    { key: 'batches', cls: 'num' }, { key: 'whs', render: r => esc([...r.whs].join('、')) },
+    { key: 'turnover', cls: 'num', render: r => fmt(r.turnover) },
+    { key: 'avgAge', cls: 'num', render: r => badge(r.avgAge > 60 ? '偏长' : '正常', r.avgAge > 60 ? 'b-warn' : 'b-ok') },
+  ], '暂无库存数据', 'stock-summary');
+  $('#cnt-summary').textContent = `共 ${rows.length} 个物料`;
+}
+function resetSummary() { $('#q-sm-mat').value = ''; renderSummary(); }
+
+/* BOM */
+function renderBom() {
+  const mono = $('#q-bom-mono').value.trim();
+  const wo = WOS.find(w => w.no.includes(mono));
+  const rows = wo ? BOMS.filter(b => b.woId === wo.id) : [];
+  renderTbody('tb-bom', rows, [
+    { key: 'matNo' }, { key: 'matName' }, { key: 'spec' },
+    { key: 'qty', cls: 'num', render: r => fmt(r.qty) },
+    { key: 'perUnit', cls: 'num', render: r => fmt(r.perUnit) },
+    { key: 'way' }, { key: 'lineNo', cls: 'muted' },
+  ], wo ? '该工单暂无 BOM 物料行' : '未找到该 MO号/工单号，请检查输入', 'wo-bom');
+}
+
+/* Issue */
+function renderIssue() {
+  const mono = $('#q-is-mono').value.trim(), matNo = $('#q-is-mat').value.trim(), date = $('#q-is-date').value;
+  const rows = ISSUES.filter(i => (!mono || i.woNo.includes(mono)) && (!matNo || i.matNo.includes(matNo)) && (!date || i.date === date));
+  renderTbody('tb-issue', rows, [
+    { key: 'no' }, { render: r => `<b>${esc(r.woNo)}</b>` }, { render: r => `<span class="muted">${esc(r.woNo)}</span>` },
+    { key: 'matNo' }, { key: 'matName' }, { key: 'qty', cls: 'num', render: r => fmt(r.qty) },
+    { key: 'outNo', render: r => esc(r.outNo || '—') }, { key: 'loc', render: r => esc(r.loc) },
+    { key: 'date' }, { key: 'person' },
+  ], '暂无发料记录', 'issue-detail');
+  $('#cnt-issue').textContent = `共 ${rows.length} 条记录`;
+}
+function resetIssue() { ['#q-is-mono', '#q-is-mat', '#q-is-date'].forEach(s => $(s).value = ''); renderIssue(); }
+function openIssueModal() {
+  openModal(`<div class="modal-head"><h4><i class="fa-solid fa-plus-circle"></i>新增发料</h4><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-item full"><label>工单号<em>*</em></label><select class="sel" id="m-is-wo">${WOS.map(w => `<option value="${w.id}">${esc(w.no)} · ${esc(w.prod)}</option>`).join('')}</select></div>
+        <div class="form-item full"><label>料号<em>*</em>（该工单 BOM 物料）</label><select class="sel" id="m-is-mat"></select></div>
+        <div class="form-item"><label>可发数量</label><input class="inp" id="m-is-avail" readonly placeholder="自动计算" style="font-weight:600;color:var(--primary)"></div>
+        <div class="form-item"><label>本次发料数量<em>*</em></label><input class="inp" id="m-is-qty" type="number" min="1" placeholder="本次发料数量"></div>
+        <div class="form-item full"><label>库存批次<em>*</em></label><select class="sel" id="m-is-stock"></select></div>
+        <div class="form-item"><label>发料库位</label><input class="inp" id="m-is-loc" readonly placeholder="从库存带出"></div>
+        <div class="form-item"><label>发料日期</label><input class="inp" id="m-is-date" type="date" value="${today()}"></div>
+      </div>
+      <p class="hint" style="margin-top:12px">校验：本次发料数量不能超过「可发数量」；提交后自动创建出库单（生产发料）并扣减批次库存。</p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveIssue()">提交发料</button></div>`, 'wide');
+}
+function saveIssue() { closeModal(); renderIssue(); toast('发料提交成功（原型演示）'); }
+
+/* Return */
+function renderReturn() {
+  const woNo = $('#q-ret-no').value.trim(), matNo = $('#q-ret-mat').value.trim();
+  const rows = RETS.filter(r => (!woNo || r.woNo.includes(woNo)) && (!matNo || r.matNo.includes(matNo)));
+  renderTbody('tb-return', rows, [
+    { key: 'no' }, { key: 'inNo', render: r => esc(r.inNo || '—') },
+    { key: 'woNo' }, { key: 'matNo' }, { key: 'matName' },
+    { key: 'issued', cls: 'num', render: r => fmt(r.issued) },
+    { key: 'qty', cls: 'num', render: r => `<b style="color:var(--warn)">${fmt(r.qty)}</b>` },
+    { key: 'left', cls: 'num', render: r => fmt(r.left) },
+    { key: 'date' }, { key: 'person' }, { key: 'remark', render: r => esc(r.remark) || '<span class="muted">—</span>' },
+  ], '暂无退料记录', 'wo-return');
+  $('#cnt-return').textContent = `共 ${rows.length} 条记录`;
+}
+function resetReturn() { ['#q-ret-no', '#q-ret-mat'].forEach(s => $(s).value = ''); renderReturn(); }
+function openReturnModal() {
+  openModal(`<div class="modal-head"><h4><i class="fa-solid fa-plus-circle"></i>新增退料</h4><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-item full"><label>工单号<em>*</em></label><select class="sel" id="m-ret-wo">${WOS.map(w => `<option value="${w.id}">${esc(w.no)} · ${esc(w.prod)}</option>`).join('')}</select></div>
+        <div class="form-item full"><label>发料物料<em>*</em>（仅显示该工单已发料的物料）</label><select class="sel" id="m-ret-mat"></select></div>
+        <div class="form-item"><label>该物料已发数量</label><input class="inp" id="m-ret-issued" readonly placeholder="自动带出"></div>
+        <div class="form-item"><label>已退数量</label><input class="inp" id="m-ret-returned" readonly placeholder="自动带出"></div>
+        <div class="form-item"><label>剩余可退</label><input class="inp" id="m-ret-left" readonly placeholder="自动带出"></div>
+        <div class="form-item full"><label>本次退料数量<em>*</em></label><input class="inp" id="m-ret-qty" type="number" min="0" placeholder="退料数量（不能大于剩余可退）"></div>
+        <div class="form-item"><label>退料日期</label><input class="inp" id="m-ret-date" type="date" value="${today()}"></div>
+        <div class="form-item"><label>退料人</label><input class="inp" id="m-ret-person" placeholder="退料人姓名"></div>
+        <div class="form-item full"><label>备注</label><input class="inp" id="m-ret-remark" placeholder="退料原因 / 备注"></div>
+      </div>
+      <p class="hint" style="margin-top:12px">校验：本次退料数量不能大于「已发数量 − 已退数量」；提交后自动生成退料入库单号并写入入库单，批次库存相应增加。</p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveReturn()">提交退料</button></div>`, 'wide');
+}
+function saveReturn() { closeModal(); renderReturn(); toast('退料提交成功（原型演示）'); }
+
+/* Base Mat */
+function renderMat() {
+  const no = $('#q-mat-no').value.trim(), name = $('#q-mat-name').value.trim(), type = $('#q-mat-type').value;
+  const rows = MATS.filter(m => (!no || m.no.includes(no)) && (!name || m.name.includes(name)) && (!type || m.type === type));
+  renderTbody('tb-mat', rows, [
+    { key: 'no' }, { key: 'name' }, { key: 'spec' }, { key: 'unit' }, { key: 'type' },
+    { render: r => `<button class="btn-link" onclick="openMatEdit('${r.no}')">编辑</button> <button class="btn-link danger" onclick="delMat('${r.no}')">删除</button>` }
+  ], '暂无物料数据', 'base-mat');
+  $('#cnt-mat').textContent = `共 ${rows.length} 个物料`;
+}
+function resetMat() { ['#q-mat-no', '#q-mat-name'].forEach(s => $(s).value = ''); $('#q-mat-type').value = ''; renderMat(); }
+function openMatEdit(no) {
+  const m = dictOf[no]; if (!m) return;
+  openModal(`<div class="modal-head"><h4><i class="fa-solid fa-pen-to-square"></i>编辑物料</h4><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body"><div class="form-grid">
+      <div class="form-item"><label>物料编码</label><input class="inp" value="${esc(m.no)}" readonly></div>
+      <div class="form-item"><label>物料名称<em>*</em></label><input class="inp" id="m-mat-name" value="${esc(m.name)}"></div>
+      <div class="form-item"><label>规格</label><input class="inp" id="m-mat-spec" value="${esc(m.spec)}"></div>
+      <div class="form-item"><label>单位</label><input class="inp" id="m-mat-unit" value="${esc(m.unit)}"></div>
+      <div class="form-item"><label>物料类型</label><select class="sel" id="m-mat-type"><option ${m.type==='成品'?'selected':''}>成品</option><option ${m.type==='原材料'?'selected':''}>原材料</option><option ${m.type==='半成品'?'selected':''}>半成品</option></select></div>
+    </div></div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="closeModal();toast('物料已更新')">保存</button></div>`);
+}
+function delMat(no) { if (!confirm('确定删除该物料？')) return; toast('物料已删除（原型演示）'); renderMat(); }
+
+/* ========== Init ========== */
+buildNav();
+renderTabbar();
+renderDashboard();
+</script>
+</body>
+</html>

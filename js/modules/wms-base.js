@@ -98,6 +98,7 @@ function renderBaseMat() {
     (!no || m.no.includes(no)) && (!name || m.name.includes(name)) && (!type || m.type === type));
   renderTbody('tb-base-mat', rows, [
     { key: 'no' }, { key: 'name' }, { key: 'spec' }, { key: 'unit' }, { key: 'type' },
+    { key: 'safetyStock', cls: 'num', render: r => fmt(r.safetyStock || 0) },
     { render: r => `<button class="btn-link" onclick="openMatModal('${r.id}')">编辑</button> <button class="btn-link danger" onclick="delMat('${r.id}')">删除</button>` }
   ], '暂无物料数据', 'base-mat');
   $('#cnt-base-mat').textContent = `共 ${rows.length} 个物料`;
@@ -114,20 +115,22 @@ function openMatModal(id) {
         <div class="form-item"><label>规格</label><input class="inp" id="m-mat-spec" value="${m ? esc(m.spec) : ''}" placeholder="规格型号"></div>
         <div class="form-item"><label>单位</label><input class="inp" id="m-mat-unit" value="${m ? esc(m.unit) : ''}" placeholder="如 个/根/块"></div>
         <div class="form-item"><label>物料类型</label><select class="sel" id="m-mat-type"><option>成品</option><option>原材料</option><option>半成品</option></select></div>
+        <div class="form-item"><label>安全库存</label><input class="inp" id="m-mat-safety" type="number" min="0" placeholder="低于此值触发补货预警"></div>
       </div>
     </div>
     <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveMat('${id || ''}')">保存</button></div>`);
-  if (m) $('#m-mat-type').value = m.type;
+  if (m) { $('#m-mat-type').value = m.type; $('#m-mat-safety').value = m.safetyStock || ''; }
 }
 function saveMat(id) {
   const no = $('#m-mat-no').value.trim(), name = $('#m-mat-name').value.trim();
   if (!no || !name) { toast('请填写物料编码与名称', false); return; }
+  const safetyStock = Math.max(0, Number($('#m-mat-safety').value) || 0);
   let mat = DB.get('mat');
   if (mat.some(m => m.no === no && m.id !== id)) { toast('物料编码已存在', false); return; }
   if (id) {
-    mat = mat.map(m => m.id === id ? { ...m, no, name, spec: $('#m-mat-spec').value.trim(), unit: $('#m-mat-unit').value.trim(), type: $('#m-mat-type').value } : m);
+    mat = mat.map(m => m.id === id ? { ...m, no, name, spec: $('#m-mat-spec').value.trim(), unit: $('#m-mat-unit').value.trim(), type: $('#m-mat-type').value, safetyStock } : m);
   } else {
-    mat.push({ id: uid('MA'), no, name, spec: $('#m-mat-spec').value.trim(), unit: $('#m-mat-unit').value.trim(), type: $('#m-mat-type').value, remark: '' });
+    mat.push({ id: uid('MA'), no, name, spec: $('#m-mat-spec').value.trim(), unit: $('#m-mat-unit').value.trim(), type: $('#m-mat-type').value, safetyStock, remark: '' });
   }
   DB.set('mat', mat);
   closeModal(); renderBaseMat(); toast(id ? '物料已更新' : '物料已新增');

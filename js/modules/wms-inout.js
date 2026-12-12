@@ -15,8 +15,8 @@ function renderStockIn() {
     { key: 'date' }, { key: 'whName' },
     { key: 'items', cls: 'num', render: r => r.items.length + ' 行' },
     { key: 'total', cls: 'num', render: r => fmt(r.items.reduce((s, i) => s + i.qty, 0)) },
-    { render: r => badge(r.status, 'b-ok') }, { key: 'person' },
-    { render: r => `<button class="btn-link" onclick="showDetail('sin','${r.id}')">详情</button>` }
+    { render: r => badge(r.status, r.status === '待检' ? 'b-warn' : r.status === '已退货' ? 'b-danger' : 'b-ok') }, { key: 'person' },
+    { render: r => `<button class="btn-link" onclick="showDetail('sin','${r.id}')">详情</button>${r.status === '待检' ? ` <button class="btn-link" onclick="openQcModal('${r.id}')"><i class="fa-solid fa-magnifying-glass-chart"></i> 质检</button>` : ''}` }
   ], '暂无入库单', 'stock-in');
   $('#cnt-stock-in').textContent = `共 ${rows.length} 条入库单`;
 }
@@ -64,6 +64,7 @@ function openStockInModal() {
       <div class="form-grid">
         <div class="form-item"><label>入库单号</label><input class="inp" id="m-sin-no" placeholder="留空自动生成"></div>
         <div class="form-item"><label>单据类型<em>*</em></label><select class="sel" id="m-sin-type"><option>采购入库</option><option>退料入库</option></select></div>
+        <div class="form-item"><label>入库方式<em>*</em></label><select class="sel" id="m-sin-qc"><option value="direct">直接入库（免检）</option><option value="qc">待检入库（质检后放行）</option></select></div>
         <div class="form-item"><label>仓库<em>*</em></label><select class="sel" id="m-sin-wh">${whList.map(w => `<option value="${w.id}" data-name="${esc(w.name)}">${esc(w.name)}</option>`).join('')}</select></div>
         <div class="form-item"><label>入库日期</label><input class="inp" id="m-sin-date" type="date" value="${today()}"></div>
         <div class="form-item"><label>入库人</label><input class="inp" id="m-sin-person" value="admin" placeholder="经办人"></div>
@@ -72,12 +73,12 @@ function openStockInModal() {
         <label style="font-size:12.5px;color:var(--text-2);display:block;margin-bottom:6px">入库明细</label>
         <div class="bom-editor">
           <div class="row" style="background:#f5f7fa;font-size:12px;color:var(--text-2)">
-            <span>物料编码</span><span class="col-name">物料名称</span><span>入库数量</span><span>托盘号（可不填，自动生成）</span>
+            <span>物料编码</span><span class="col-name">物料名称</span><span>入库数量</span><span>托盘号（可不填，自动生成）</span><span>效期（可不填）</span>
           </div>
           <div id="m-sin-rows"></div>
           <div class="add-row"><button class="btn-link" onclick="addInRow()"><i class="fa-solid fa-plus"></i> 添加明细行</button></div>
         </div>
-        <p class="hint" style="margin-top:8px">批次号自动生成（L+YYMMDD+4位流水号）；托盘号可不填，留空自动生成（P+YYMMDD+4位流水号）；提交后自动写入批次库存。</p>
+        <p class="hint" style="margin-top:8px">批次号自动生成（L+YYMMDD+4位流水号）；托盘号可不填，留空自动生成（P+YYMMDD+4位流水号）；效期可不填，留空按入库日+365天默认；提交后自动写入批次库存。</p>
       </div>
     </div>
     <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveStockIn()">提交入库单</button></div>`, 'wide');
@@ -87,12 +88,13 @@ function addInRow() {
   const dict = matDict();
   const row = document.createElement('div');
   row.className = 'row';
-  row.style.gridTemplateColumns = '1.2fr .9fr .8fr .9fr 30px';
+  row.style.gridTemplateColumns = '1.2fr .9fr .8fr .9fr 1fr 30px';
   row.innerHTML = `
     <select class="sel" style="width:100%;height:30px"><option value="">选择物料</option>${dict.map(m => `<option value="${m.no}">${esc(m.no)}</option>`).join('')}</select>
     <input class="inp" placeholder="名称" style="width:100%;height:30px">
     <input class="inp" type="number" min="1" placeholder="数量" style="width:100%;height:30px">
     <input class="inp" placeholder="托盘号（可不填）" style="width:100%;height:30px">
+    <input class="inp" type="date" placeholder="效期（可不填）" style="width:100%;height:30px">
     <button class="del" onclick="this.parentElement.remove()"><i class="fa-solid fa-trash-can"></i></button>`;
   row.querySelector('select').addEventListener('change', e => {
     const m = dict.find(d => d.no === e.target.value);
@@ -102,6 +104,7 @@ function addInRow() {
 }
 function saveStockIn() {
   const whId = $('#m-sin-wh').value, type = $('#m-sin-type').value;
+  const qcMode = $('#m-sin-qc').value;   /* direct 直接入库 / qc 待检入库 */
   const person = $('#m-sin-person').value.trim() || 'admin';
   const d = ($('#m-sin-date').value || today()).replaceAll('-', '');
   const ymd = d.slice(2);   // YYMMDD
@@ -114,7 +117,11 @@ function saveStockIn() {
     const matNo = row.querySelector('select').value;
     const qty = Number(row.children[2].value);
     const trayNo = row.children[3].value.trim();
+    let expiry = row.children[4].value;
     if (!matNo || !qty || qty <= 0) return;
+    /* 效期校验：已过期拒绝入库；留空默认入库日+365天 */
+    if (expiry && expiry < today()) { toast(`物料 ${matNo} 效期 ${expiry} 已过期，禁止入库`, false); return; }
+    if (!expiry) expiry = (() => { const dt = new Date(today()); dt.setDate(dt.getDate() + 365); return dt.toISOString().slice(0, 10); })();
     const m = matDict().find(x => x.no === matNo);
     /* 批次号自动：L+YYMMDD+4位流水号（避开已有批次） */
     let n = 1;
@@ -129,23 +136,74 @@ function saveStockIn() {
       tray = trayPrefix + String(t).padStart(4, '0');
       usedTray.add(tray);
     }
-    items.push({ matNo, matName: row.children[1].value || m.name, spec: m.spec, unit: m.unit, batchNo, qty, trayNo: tray, inTime: nowTime(), inPerson: person });
+    items.push({ matNo, matName: row.children[1].value || m.name, spec: m.spec, unit: m.unit, batchNo, qty, trayNo: tray, inTime: nowTime(), inPerson: person, expiryDate: expiry });
   });
   if (!items.length) { toast('请至少填写一行完整明细（物料/数量）', false); return; }
   const wh = DB.get('wh').find(w => w.id === whId);
   const sin = DB.get('sin');
   const no = $('#m-sin-no').value.trim() || ('RK' + d + '-' + String(sin.length + 1).padStart(2, '0'));
-  sin.push({ id: uid('SI'), no, type, whId, whName: wh.name, status: '已入库', person, date: $('#m-sin-date').value || today(), items });
+  const pendingQc = qcMode === 'qc';
+  sin.push({ id: uid('SI'), no, type, whId, whName: wh.name, status: pendingQc ? '待检' : '已入库', person, date: $('#m-sin-date').value || today(), items });
   DB.set('sin', sin);
-  /* 联动写入批次库存 */
+  /* 待检入库：批次暂挂，质检通过后写入批次库存 */
+  if (!pendingQc) {
+    const batch = DB.get('batch');
+    items.forEach(it => {
+      const exist = batch.find(b => b.matNo === it.matNo && b.batchNo === it.batchNo && b.whId === whId);
+      if (exist) { exist.qty += it.qty; }
+      else batch.push({ id: uid('BT'), matNo: it.matNo, matName: it.matName, spec: it.spec, unit: it.unit, batchNo: it.batchNo, qty: it.qty, whId, whName: wh.name, loc: 'GL999999', trayNo: it.trayNo, inTime: it.inTime, inPerson: it.inPerson, expiryDate: it.expiryDate });
+    });
+    DB.set('batch', batch);
+  }
+  addLog('入库', no, `${type} · ${pendingQc ? '待检入库' : '直接入库'} · ${items.length} 行 · 总量 ${fmt(items.reduce((s, i) => s + i.qty, 0))} · 经办人 ${person}`);
+  closeModal(); renderStockIn(); toast(pendingQc ? `入库单 ${no} 已创建（待检），质检通过后自动入账` : '入库单提交成功，批次库存已更新');
+}
+
+/* 质检：待检单据 → 通过（写批次库存）/ 不通过（退货） */
+function openQcModal(id) {
+  const doc = DB.get('sin').find(d => d.id === id);
+  if (!doc) return;
+  const rowsHtml = doc.items.map((it, i) => `<tr>
+    <td>${esc(it.matNo)}<div class="muted" style="font-size:11px">${esc(it.matName)}</div></td>
+    <td class="num"><b>${fmt(it.qty)}</b></td>
+    <td><input class="inp qc-note" data-i="${i}" placeholder="质检备注（可不填）" style="width:100%;height:30px"></td>
+  </tr>`).join('');
+  openModal(`
+    <div class="modal-head"><h4><i class="fa-solid fa-magnifying-glass-chart"></i>质检 · ${esc(doc.no)}</h4><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <p class="muted" style="margin-bottom:10px">单据类型：${doc.type} · 仓库：${esc(doc.whName)} · 待检总量 ${fmt(doc.items.reduce((s, i) => s + i.qty, 0))}</p>
+      <table class="tbl"><thead><tr><th>物料编码</th><th class="num">待检数量</th><th>质检备注</th></tr></thead>
+        <tbody>${rowsHtml}</tbody></table>
+      <p class="hint" style="margin-top:10px">质检通过：批次写入库存并自动入账；不通过：单据置为「已退货」，不写入库存。</p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-danger" onclick="failQc('${id}')"><i class="fa-solid fa-xmark"></i> 不通过·退货</button><button class="btn btn-primary" onclick="passQc('${id}')"><i class="fa-solid fa-check"></i> 质检通过·入账</button></div>`, 'wide');
+}
+function passQc(id) {
+  const sin = DB.get('sin');
+  const idx = sin.findIndex(d => d.id === id);
+  if (idx === -1) return;
+  const doc = sin[idx];
   const batch = DB.get('batch');
-  items.forEach(it => {
+  const whId = doc.whId;
+  doc.items.forEach(it => {
     const exist = batch.find(b => b.matNo === it.matNo && b.batchNo === it.batchNo && b.whId === whId);
     if (exist) { exist.qty += it.qty; }
-    else batch.push({ id: uid('BT'), matNo: it.matNo, matName: it.matName, spec: it.spec, unit: it.unit, batchNo: it.batchNo, qty: it.qty, whId, whName: wh.name, loc: 'GL999999', trayNo: it.trayNo, inTime: it.inTime });
+    else batch.push({ id: uid('BT'), matNo: it.matNo, matName: it.matName, spec: it.spec, unit: it.unit, batchNo: it.batchNo, qty: it.qty, whId, whName: doc.whName, loc: 'GL999999', trayNo: it.trayNo, inTime: it.inTime, inPerson: it.inPerson, expiryDate: it.expiryDate });
   });
+  doc.status = '已入库';
   DB.set('batch', batch);
-  closeModal(); renderStockIn(); toast('入库单提交成功，批次库存已更新');
+  DB.set('sin', sin);
+  addLog('入库', doc.no, `质检通过 · ${doc.type} · ${doc.items.length} 行 · 入账 ${fmt(doc.items.reduce((s, i) => s + i.qty, 0))}`);
+  closeModal(); renderStockIn(); toast(`入库单 ${doc.no} 质检通过，批次库存已入账`);
+}
+function failQc(id) {
+  const sin = DB.get('sin');
+  const idx = sin.findIndex(d => d.id === id);
+  if (idx === -1) return;
+  sin[idx].status = '已退货';
+  DB.set('sin', sin);
+  addLog('入库', sin[idx].no, `质检不通过 · ${sin[idx].type} · 整单退货`);
+  closeModal(); renderStockIn(); toast(`入库单 ${sin[idx].no} 质检不通过，已置为退货`);
 }
 
 /* ================= 5.1 出库单 ================= */
@@ -274,6 +332,7 @@ function saveStockOut() {
       if (b) b.qty -= it.qty;
     });
     DB.set('batch', batch);
+    addLog('出库', no, `${type} · ${items.length} 行 · 总量 ${fmt(items.reduce((s, i) => s + i.qty, 0))} · 经办人 ${person}`);
     closeModal(); renderStockOut(); toast('出库单提交成功，批次库存已扣减');
   } else {
     closeModal(); renderStockOut(); toast(`销售出库单 ${no} 已创建，请到列表点「发货」完成出库`);
@@ -333,6 +392,7 @@ function confirmShip(id) {
   doc.status = '已出库';
   DB.set('batch', batch);
   DB.set('sout', sout);
+  addLog('出库', doc.no, `发货 · ${doc.type} · ${items.length} 行 · 总量 ${fmt(items.reduce((s, i) => s + i.qty, 0))} · 经办人 ${doc.person}`);
   closeModal(); renderStockOut(); toast(`出库单 ${doc.no} 发货完成，批次库存已扣减`);
 }
 

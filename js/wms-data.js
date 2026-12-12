@@ -6,7 +6,7 @@
 const DB = {
   get(k, def = []) { try { const v = JSON.parse(localStorage.getItem('wms_' + k)); return Array.isArray(v) ? v : def; } catch { return def; } },
   set(k, v) { localStorage.setItem('wms_' + k, JSON.stringify(v)); },
-  all() { return { wo: DB.get('wo'), bom: DB.get('bom'), pick: DB.get('pick'), issue: DB.get('issue'), ret: DB.get('ret'), batch: DB.get('batch'), sin: DB.get('sin'), sout: DB.get('sout'), wh: DB.get('wh'), line: DB.get('line'), mat: DB.get('mat'), dept: DB.get('dept') }; }
+  all() { return { wo: DB.get('wo'), bom: DB.get('bom'), pick: DB.get('pick'), issue: DB.get('issue'), ret: DB.get('ret'), batch: DB.get('batch'), sin: DB.get('sin'), sout: DB.get('sout'), wh: DB.get('wh'), line: DB.get('line'), mat: DB.get('mat'), dept: DB.get('dept'), stocktake: DB.get('stocktake'), transfer: DB.get('transfer'), log: DB.get('log') }; }
 };
 
 /* 物料字典（编码/名称/规格/单位），优先取物料主数据，兼容 BOM/库存中的编码 */
@@ -737,13 +737,19 @@ function seed() {
     w.status = fullyShipped ? '已完成' : anyShipped ? '发料中' : '未发料';
   });
   /* 批次库存：源自 库存种子.xlsx（按 料号+批次 聚合） */
-  const batch = RAW_INVENTORY_BATCH.map(([matNo, matName, batchNo, qty, loc, trayNo, inTime, inPerson]) => ({ id: uid('BT'), matNo, matName, spec: '—', unit: '—', batchNo, qty: Number(qty), whId: wh[0].id, whName: wh[0].name, loc: loc || '—', trayNo: trayNo || '—', inTime: inTime ? String(inTime).slice(0, 16) : '—', inPerson: inPerson || '—' }));
+  const batch = RAW_INVENTORY_BATCH.map(([matNo, matName, batchNo, qty, loc, trayNo, inTime, inPerson], i) => {
+    /* 效期：按入库时间 + 随机 90~720 天（部分短效期物料 30~90 天） */
+    const d = new Date(String(inTime || '2026-12-01').slice(0, 10));
+    d.setDate(d.getDate() + (30 + (i * 7) % 690));
+    const expiryDate = d.toISOString().slice(0, 10);
+    return { id: uid('BT'), matNo, matName, spec: '—', unit: '—', batchNo, qty: Number(qty), whId: wh[0].id, whName: wh[0].name, loc: loc || '—', trayNo: trayNo || '—', inTime: inTime ? String(inTime).slice(0, 16) : '—', inPerson: inPerson || '—', expiryDate };
+  });
   const ret = [];   /* 源数据无退料 */
   /* 物料主数据：新库存文件 41 个料号 + 旧库存 48 个 SKU 合并（名称优先取新文件） */
   const matMap = {};
   RAW_INVENTORY_BATCH.forEach(([no, name]) => { if (no && !matMap[no]) matMap[no] = name; });
   RAW_INVENTORY.forEach(([no, name]) => { if (no && !matMap[no]) matMap[no] = name; });
-  const mat = Object.keys(matMap).map(no => { const type = matTypeOf(matMap[no]); const { spec, unit } = genSpecUnit(no, type); return { id: uid('MA'), no, name: matMap[no], spec, unit, type, remark: '种子数据导入' }; });
+  const mat = Object.keys(matMap).map(no => { const type = matTypeOf(matMap[no]); const { spec, unit } = genSpecUnit(no, type); let h = 0; for (let j = 0; j < no.length; j++) h = (h * 31 + no.charCodeAt(j)) >>> 0; const safetyStock = 100 + (h % 500); return { id: uid('MA'), no, name: matMap[no], spec, unit, type, safetyStock, remark: '种子数据导入' }; });
   /* 部门（源自工单引用部门编码去重） */
   /* 部门：负责人/电话按编码 hash 伪随机生成（重置后一致） */
   const DEPT_NAMES = ['王梦溪', '李志强', '张伟', '刘洋', '陈静', '赵磊', '孙丽', '周涛', '吴敏', '郑华'];
@@ -775,5 +781,14 @@ function seed() {
   DB.set('wh', wh); DB.set('line', line); DB.set('mat', mat); DB.set('dept', dept); DB.set('wo', wo); DB.set('bom', bom); DB.set('pick', pick);
   DB.set('issue', issue); DB.set('ret', ret); DB.set('batch', batch);
   DB.set('sin', sin); DB.set('sout', sout);
+  /* 盘点/调拨：初始为空 */
+  DB.set('stocktake', []); DB.set('transfer', []);
+  /* 操作日志：由入库/出库/发料单据推导 */
+  const log = [];
+  sin.forEach(s => log.push({ id: uid('LG'), time: (s.date || today()) + ' 09:00', action: '入库', doc: s.no, detail: `${s.type} · ${s.items.length} 行 · 经办人 ${s.person}`, person: s.person }));
+  sout.forEach(s => log.push({ id: uid('LG'), time: (s.date || today()) + ' 14:00', action: '出库', doc: s.no, detail: `${s.type} · ${s.items.length} 行 · 经办人 ${s.person}`, person: s.person }));
+  issue.slice(-5).forEach(i => log.push({ id: uid('LG'), time: i.date + ' 16:00', action: '发料', doc: i.no, detail: `${i.matNo} ×${fmt(i.qty)} → ${i.woNo}`, person: i.person }));
+  log.reverse();
+  DB.set('log', log);
 }
 

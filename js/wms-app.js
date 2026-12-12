@@ -36,7 +36,11 @@ const MENUS = [
   ]},
   { group: '库存管理', icon: 'fa-warehouse', pages: [
     { id: 'stock-batch',  name: '批次库存', icon: 'fa-layer-group' },
-    { id: 'stock-summary', name: '汇总库存', icon: 'fa-chart-simple' }
+    { id: 'stock-summary', name: '汇总库存', icon: 'fa-chart-simple' },
+    { id: 'stocktake', name: '盘点管理', icon: 'fa-clipboard-check' }
+  ]},
+  { group: '调拨管理', icon: 'fa-right-left', pages: [
+    { id: 'transfer', name: '调拨单', icon: 'fa-arrow-right-arrow-left' }
   ]},
   { group: '入库管理', icon: 'fa-inbox', pages: [
     { id: 'stock-in', name: '入库单', icon: 'fa-box-open' }
@@ -48,7 +52,8 @@ const MENUS = [
     { id: 'base-wh',  name: '仓库信息', icon: 'fa-warehouse' },
     { id: 'base-line', name: '产线信息', icon: 'fa-industry' },
     { id: 'base-mat', name: '物料信息', icon: 'fa-box' },
-    { id: 'base-dept', name: '部门信息', icon: 'fa-sitemap' }
+    { id: 'base-dept', name: '部门信息', icon: 'fa-sitemap' },
+    { id: 'log', name: '操作日志', icon: 'fa-clock-rotate-left' }
   ]}
 ];
 const PAGE_NAMES = {};
@@ -79,7 +84,10 @@ const RENDER = {
   'base-wh': () => renderBaseWh(),
   'base-line': () => renderBaseLine(),
   'base-mat': () => renderBaseMat(),
-  'base-dept': () => renderBaseDept()
+  'base-dept': () => renderBaseDept(),
+  'stocktake': () => renderStocktake(),
+  'transfer': () => renderTransfer(),
+  'log': () => renderLog()
 };
 
 function go(pageId) {
@@ -266,17 +274,18 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 /* ================= 初始化 ================= */
 $('#btnReset').addEventListener('click', () => {
   if (!confirm('将清空所有数据并恢复种子数据，确定？')) return;
-  ['wo', 'bom', 'pick', 'issue', 'ret', 'batch', 'sin', 'sout', 'wh', 'line', 'mat', 'dept'].forEach(k => localStorage.removeItem('wms_' + k));
+  ['wo', 'bom', 'pick', 'issue', 'ret', 'batch', 'sin', 'sout', 'wh', 'line', 'mat', 'dept', 'stocktake', 'transfer', 'log'].forEach(k => localStorage.removeItem('wms_' + k));
   seed(); localStorage.setItem('wms_seedVer', SEED_VER); go('dashboard'); toast('种子数据已重置');
+  addLog('重置', '—', '清空全部数据并恢复种子数据');
 });
 $('#menuBtn').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
 
 buildNav();
 /* 种子版本自愈：种子数据更新后版本号变化，浏览器自动清空旧数据重置，
    避免残留旧 localStorage 导致查询异常（无需手动点"重置种子数据"） */
-const SEED_VER = 'wms-20261211-4';
+const SEED_VER = 'wms-20261212-6';
 if (localStorage.getItem('wms_seedVer') !== SEED_VER) {
-  ['wo', 'bom', 'pick', 'issue', 'ret', 'batch', 'sin', 'sout', 'wh', 'line', 'mat', 'dept'].forEach(k => localStorage.removeItem('wms_' + k));
+  ['wo', 'bom', 'pick', 'issue', 'ret', 'batch', 'sin', 'sout', 'wh', 'line', 'mat', 'dept', 'stocktake', 'transfer', 'log'].forEach(k => localStorage.removeItem('wms_' + k));
   seed();
   localStorage.setItem('wms_seedVer', SEED_VER);
 }
