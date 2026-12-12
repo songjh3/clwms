@@ -197,7 +197,7 @@
             <button class="btn btn-primary" onclick="openStockInModal()"><i class="fa-solid fa-plus"></i>新增入库单</button>
           </div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
-            <th>入库单号</th><th>单据类型</th><th>入库日期</th><th>仓库</th><th>明细行数</th><th class="num">总数量</th><th>单据状态</th><th>入库人</th><th style="width:90px">操作</th>
+            <th>入库单号</th><th>单据类型</th><th>供应商</th><th>入库日期</th><th>仓库</th><th>明细行数</th><th class="num">总数量</th><th>单据状态</th><th>入库人</th><th style="width:120px">操作</th>
           </tr></thead><tbody id="tb-stock-in"></tbody></table></div>
           <div class="table-foot"><span id="cnt-stock-in"></span></div>
           <div class="pagination" id="pg-stock-in"></div>
@@ -294,6 +294,25 @@
           </tr></thead><tbody id="tb-base-mat"></tbody></table></div>
           <div class="table-foot"><span id="cnt-base-mat"></span><span>源自 MES 库存 SKU 种子数据</span></div>
           <div class="pagination" id="pg-base-mat"></div>
+        </div>
+      </section>
+
+      <!-- 6.3 供应商信息 -->
+      <section class="page" id="page-base-supplier">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>供应商编码</label><input class="inp" id="q-sp-code" placeholder="如 SUP001"></div>
+            <div class="field"><label>供应商名称</label><input class="inp" id="q-sp-name" placeholder="供应商名称"></div>
+            <button class="btn btn-primary" onclick="renderBaseSupplier()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetBaseSupplier()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="openSupplierModal()"><i class="fa-solid fa-plus"></i>新增供应商</button>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th>供应商编码</th><th>供应商名称</th><th>联系人</th><th>联系电话</th><th>供应类型</th><th>状态</th><th style="width:130px">操作</th>
+          </tr></thead><tbody id="tb-base-supplier"></tbody></table></div>
+          <div class="table-foot"><span id="cnt-base-supplier"></span><span>采购入库必须关联供应商，用于来料追溯与供应商绩效</span></div>
+          <div class="pagination" id="pg-base-supplier"></div>
         </div>
       </section>
 

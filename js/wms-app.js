@@ -52,6 +52,7 @@ const MENUS = [
     { id: 'base-wh',  name: '仓库信息', icon: 'fa-warehouse' },
     { id: 'base-line', name: '产线信息', icon: 'fa-industry' },
     { id: 'base-mat', name: '物料信息', icon: 'fa-box' },
+    { id: 'base-supplier', name: '供应商信息', icon: 'fa-truck' },
     { id: 'base-dept', name: '部门信息', icon: 'fa-sitemap' },
     { id: 'log', name: '操作日志', icon: 'fa-clock-rotate-left' }
   ]}
@@ -84,6 +85,7 @@ const RENDER = {
   'base-wh': () => renderBaseWh(),
   'base-line': () => renderBaseLine(),
   'base-mat': () => renderBaseMat(),
+  'base-supplier': () => renderBaseSupplier(),
   'base-dept': () => renderBaseDept(),
   'stocktake': () => renderStocktake(),
   'transfer': () => renderTransfer(),
@@ -274,7 +276,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 /* ================= 初始化 ================= */
 $('#btnReset').addEventListener('click', () => {
   if (!confirm('将清空所有数据并恢复种子数据，确定？')) return;
-  ['wo', 'bom', 'pick', 'issue', 'ret', 'batch', 'sin', 'sout', 'wh', 'line', 'mat', 'dept', 'stocktake', 'transfer', 'log'].forEach(k => localStorage.removeItem('wms_' + k));
+  ['wo', 'bom', 'pick', 'issue', 'ret', 'batch', 'sin', 'sout', 'wh', 'line', 'mat', 'dept', 'supplier', 'stocktake', 'transfer', 'log'].forEach(k => localStorage.removeItem('wms_' + k));
   seed(); localStorage.setItem('wms_seedVer', SEED_VER); go('dashboard'); toast('种子数据已重置');
   addLog('重置', '—', '清空全部数据并恢复种子数据');
 });
@@ -283,9 +285,9 @@ $('#menuBtn').addEventListener('click', () => $('#sidebar').classList.toggle('op
 buildNav();
 /* 种子版本自愈：种子数据更新后版本号变化，浏览器自动清空旧数据重置，
    避免残留旧 localStorage 导致查询异常（无需手动点"重置种子数据"） */
-const SEED_VER = 'wms-20261212-6';
+const SEED_VER = 'wms-20261212-7';
 if (localStorage.getItem('wms_seedVer') !== SEED_VER) {
-  ['wo', 'bom', 'pick', 'issue', 'ret', 'batch', 'sin', 'sout', 'wh', 'line', 'mat', 'dept', 'stocktake', 'transfer', 'log'].forEach(k => localStorage.removeItem('wms_' + k));
+  ['wo', 'bom', 'pick', 'issue', 'ret', 'batch', 'sin', 'sout', 'wh', 'line', 'mat', 'dept', 'supplier', 'stocktake', 'transfer', 'log'].forEach(k => localStorage.removeItem('wms_' + k));
   seed();
   localStorage.setItem('wms_seedVer', SEED_VER);
 }

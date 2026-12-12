@@ -60,6 +60,17 @@ function renderDashboard() {
     .map(m => ({ ...m, stock: stockByMat[m.no] || 0, gap: m.safetyStock - (stockByMat[m.no] || 0) }))
     .sort((a, b) => b.gap - a.gap);
 
+  /* 供应商来料统计（采购入库按供应商汇总） */
+  const supMap = {};
+  sin.filter(s => s.type === '采购入库').forEach(s => {
+    const k = s.supplierName || '未知供应商';
+    supMap[k] = (supMap[k] || 0) + s.items.reduce((a, i) => a + i.qty, 0);
+  });
+  const supList = Object.entries(supMap).sort((a, b) => b[1] - a[1]);
+  const monthPurchase = sin.filter(s => s.type === '采购入库' && (s.date || '').startsWith(month))
+    .reduce((sum, s) => sum + s.items.reduce((a, i) => a + i.qty, 0), 0);
+  const supCount = Object.keys(supMap).length;
+
   $('#page-dashboard').innerHTML = `
     <div style="margin-bottom:16px">
       <h2 style="font-size:20px;font-weight:700">经营工作台</h2>
@@ -77,6 +88,7 @@ function renderDashboard() {
       <div class="stat-card info"><h4><i class="fa-solid fa-rotate-left"></i>本月退料</h4><div class="num">${fmt(monthRet)}</div><div class="sub">${ret.filter(r => (r.date || '').startsWith(month)).length} 笔</div></div>
       <div class="stat-card"><h4><i class="fa-solid fa-inbox"></i>入库单</h4><div class="num">${sin.length}<small>张</small></div><div class="sub">采购 ${sin.filter(s => s.type === '采购入库').length} · 退料 ${sin.filter(s => s.type === '退料入库').length}</div></div>
       <div class="stat-card"><h4><i class="fa-solid fa-truck-fast"></i>出库单</h4><div class="num">${sout.length}<small>张</small></div><div class="sub">生产发料 ${sout.filter(s => s.type === '生产发料').length} · 销售出库 ${sout.filter(s => s.type === '销售出库').length}</div></div>
+      <div class="stat-card info"><h4><i class="fa-solid fa-truck"></i>本月来料</h4><div class="num">${fmt(monthPurchase)}</div><div class="sub">采购入库 ${sin.filter(s => s.type === '采购入库' && (s.date || '').startsWith(month)).length} 笔 · ${supCount} 家供应商</div></div>
       <div class="stat-card warn"><h4><i class="fa-solid fa-hourglass-end"></i>临期批次</h4><div class="num">${nearExpiryCount}<small>批</small></div><div class="sub">效期 ≤30 天 · 已过期 ${expiredCount} 批</div></div>
       <div class="stat-card warn"><h4><i class="fa-solid fa-shield-halved"></i>低于安全线</h4><div class="num">${lowStock.length}<small>种</small></div><div class="sub">库存 &lt; 安全库存，需补货</div></div>
     </div>
@@ -116,6 +128,12 @@ function renderDashboard() {
     </div>
 
     <div class="dash-grid" style="margin-top:16px">
+      <div class="card">
+        <div class="card-head"><h3><i class="fa-solid fa-truck"></i>供应商来料 TOP</h3><span class="sub">采购入库供货量排序</span></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>供应商</th><th class="num">供货量</th><th class="num">入库单数</th><th class="num">占比</th></tr></thead>
+          <tbody>${supList.slice(0, 10).map(([name, qty]) => { const docs = sin.filter(s => s.type === '采购入库' && s.supplierName === name).length; const pct = monthPurchase > 0 ? Math.round(qty / monthPurchase * 100) : 0; return `<tr><td>${esc(name)}</td><td class="num"><b>${fmt(qty)}</b></td><td class="num">${docs} 张</td><td class="num">${pct}%</td></tr>`; }).join('') || '<tr><td colspan="4"><div class="empty"><i class="fa-solid fa-inbox"></i>暂无采购入库数据</div></td></tr>'}</tbody>
+        </table></div>
+      </div>
       <div class="card">
         <div class="card-head"><h3><i class="fa-solid fa-industry"></i>产线待发料分布</h3><span class="sub">按实际待发量</span></div>
         <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px">

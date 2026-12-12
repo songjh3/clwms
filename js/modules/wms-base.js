@@ -141,6 +141,64 @@ function delMat(id) {
   renderBaseMat(); toast('物料已删除');
 }
 
+/* ================= 6.3 供应商信息（采购入库追溯） ================= */
+function renderBaseSupplier() {
+  const code = $('#q-sp-code').value.trim(), name = $('#q-sp-name').value.trim();
+  const rows = DB.get('supplier').filter(s => (!code || s.code.includes(code)) && (!name || s.name.includes(name)));
+  renderTbody('tb-base-supplier', rows, [
+    { key: 'code' }, { key: 'name' }, { key: 'contact' }, { key: 'tel' },
+    { key: 'type' },
+    { render: r => badge(r.status, r.status === '合作中' ? 'b-ok' : 'b-gray') },
+    { render: r => `<button class="btn-link" onclick="openSupplierModal('${r.id}')">编辑</button> <button class="btn-link danger" onclick="delSupplier('${r.id}')">删除</button>` }
+  ], '暂无供应商数据', 'base-supplier');
+  $('#cnt-base-supplier').textContent = `共 ${rows.length} 个供应商`;
+}
+function resetBaseSupplier() { ['#q-sp-code', '#q-sp-name'].forEach(s => $(s).value = ''); renderBaseSupplier(); }
+
+/* 供应商下拉选项（入库单表单用） */
+function supplierOptions(sel) {
+  return DB.get('supplier').filter(s => s.status === '合作中').map(s => `<option value="${s.id}" data-code="${esc(s.code)}">${esc(s.code)} · ${esc(s.name)}</option>`).join('');
+}
+
+function openSupplierModal(id) {
+  const s = id ? DB.get('supplier').find(x => x.id === id) : null;
+  openModal(`
+    <div class="modal-head"><h4><i class="fa-solid ${s ? 'fa-pen-to-square' : 'fa-plus-circle'}"></i>${s ? '编辑供应商' : '新增供应商'}</h4><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-item"><label>供应商编码<em>*</em></label><input class="inp" id="m-sp-code" value="${s ? esc(s.code) : ''}" placeholder="如 SUP001"></div>
+        <div class="form-item"><label>供应商名称<em>*</em></label><input class="inp" id="m-sp-name" value="${s ? esc(s.name) : ''}" placeholder="供应商全称"></div>
+        <div class="form-item"><label>联系人</label><input class="inp" id="m-sp-contact" value="${s ? esc(s.contact || '') : ''}"></div>
+        <div class="form-item"><label>联系电话</label><input class="inp" id="m-sp-tel" value="${s ? esc(s.tel || '') : ''}"></div>
+        <div class="form-item"><label>供应类型</label><select class="sel" id="m-sp-type"><option>原材料</option><option>包装材料</option><option>辅料</option></select></div>
+        <div class="form-item"><label>状态</label><select class="sel" id="m-sp-status"><option>合作中</option><option>停用</option></select></div>
+        <div class="form-item full"><label>地址</label><input class="inp" id="m-sp-addr" value="${s ? esc(s.addr || '') : ''}"></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveSupplier('${id || ''}')">保存</button></div>`);
+  if (s) { $('#m-sp-type').value = s.type; $('#m-sp-status').value = s.status; }
+}
+function saveSupplier(id) {
+  const code = $('#m-sp-code').value.trim(), name = $('#m-sp-name').value.trim();
+  if (!code || !name) { toast('请填写供应商编码与名称', false); return; }
+  let sp = DB.get('supplier');
+  if (sp.some(s => s.code === code && s.id !== id)) { toast('供应商编码已存在', false); return; }
+  if (id) {
+    sp = sp.map(s => s.id === id ? { ...s, code, name, contact: $('#m-sp-contact').value.trim(), tel: $('#m-sp-tel').value.trim(), type: $('#m-sp-type').value, status: $('#m-sp-status').value, addr: $('#m-sp-addr').value.trim() } : s);
+  } else {
+    sp.push({ id: uid('SP'), code, name, contact: $('#m-sp-contact').value.trim(), tel: $('#m-sp-tel').value.trim(), type: $('#m-sp-type').value, status: $('#m-sp-status').value, addr: $('#m-sp-addr').value.trim() });
+  }
+  DB.set('supplier', sp);
+  closeModal(); renderBaseSupplier(); toast(id ? '供应商已更新' : '供应商已新增');
+}
+function delSupplier(id) {
+  const inUse = DB.get('sin').some(d => d.supplierId === id);
+  if (inUse) { toast('该供应商已被入库单引用，不能删除', false); return; }
+  if (!confirm('确定删除该供应商？')) return;
+  DB.set('supplier', DB.get('supplier').filter(s => s.id !== id));
+  renderBaseSupplier(); toast('供应商已删除');
+}
+
 /* ================= 6.4 部门信息 ================= */
 function renderBaseDept() {
   const code = $('#q-dept-code').value.trim(), name = $('#q-dept-name').value.trim();

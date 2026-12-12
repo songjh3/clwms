@@ -6,7 +6,7 @@
 const DB = {
   get(k, def = []) { try { const v = JSON.parse(localStorage.getItem('wms_' + k)); return Array.isArray(v) ? v : def; } catch { return def; } },
   set(k, v) { localStorage.setItem('wms_' + k, JSON.stringify(v)); },
-  all() { return { wo: DB.get('wo'), bom: DB.get('bom'), pick: DB.get('pick'), issue: DB.get('issue'), ret: DB.get('ret'), batch: DB.get('batch'), sin: DB.get('sin'), sout: DB.get('sout'), wh: DB.get('wh'), line: DB.get('line'), mat: DB.get('mat'), dept: DB.get('dept'), stocktake: DB.get('stocktake'), transfer: DB.get('transfer'), log: DB.get('log') }; }
+  all() { return { wo: DB.get('wo'), bom: DB.get('bom'), pick: DB.get('pick'), issue: DB.get('issue'), ret: DB.get('ret'), batch: DB.get('batch'), sin: DB.get('sin'), sout: DB.get('sout'), wh: DB.get('wh'), line: DB.get('line'), mat: DB.get('mat'), dept: DB.get('dept'), supplier: DB.get('supplier'), stocktake: DB.get('stocktake'), transfer: DB.get('transfer'), log: DB.get('log') }; }
 };
 
 /* 物料字典（编码/名称/规格/单位），优先取物料主数据，兼容 BOM/库存中的编码 */
@@ -661,19 +661,20 @@ const RAW_INVENTORY_BATCH = [
 
 /* 入库单演示数据: [单号, 类型, 日期, 经办人, [[物料编码, 数量, 托盘号, 时间]]] */
 const RAW_SIN = [
+  /* [单号, 类型, 日期, 经办人, 明细行, 供应商编码（仅采购入库）] */
   ['RK20261120-01', '采购入库', '2026-11-20', '017241黄柳容', [
     ['2100000357', 4947, 'TP-2026-1101', '2026-11-20 09:15'],
     ['2070730142', 72415, 'TP-2026-1102', '2026-11-20 10:30'],
     ['2070730057', 27453, 'TP-2026-1103', '2026-11-20 11:00']
-  ]],
+  ], 'SUP001'],
   ['RK20261122-02', '采购入库', '2026-11-22', '122551许涛', [
     ['2071010146', 28740, 'TP-2026-1104', '2026-11-22 14:20'],
     ['2070210885', 400808, 'TP-2026-1105', '2026-11-22 15:40']
-  ]],
+  ], 'SUP002'],
   ['RL20261125-01', '退料入库', '2026-11-25', '017241黄柳容', [
     ['2070210546', 507, 'TP-2026-1106', '2026-11-25 09:00'],
     ['2100000357', 200, 'TP-2026-1107', '2026-11-25 09:30']
-  ]]
+  ], '']
 ];
 /* 出库单演示数据: [单号, 类型, 关联工单, 日期, 经办人, [[物料编码, 数量, 托盘号, 时间]]] */
 const RAW_SOUT = [
@@ -712,6 +713,17 @@ function genSpecUnit(no, type) {
 function seed() {
   /* 仓库：源数据 WHSEID = WMWHSE1 */
   const wh = [{ id: uid('WH'), code: 'WMWHSE1', name: '材料仓', type: '原材料仓', addr: '佛山市顺德区北滘镇工业园区', manager: '王梦溪', tel: '19098998291' }];
+  /* 供应商：演示主数据（采购入库追溯） */
+  const supplier = [
+    { id: uid('SP'), code: 'SUP001', name: '顺德宏达电子材料有限公司', contact: '梁工', tel: '0757-26338888', type: '原材料', status: '合作中', addr: '佛山市顺德区大良街道' },
+    { id: uid('SP'), code: 'SUP002', name: '广州华鑫化工实业有限公司', contact: '陈经理', tel: '020-83885566', type: '原材料', status: '合作中', addr: '广州市黄埔区开发大道' },
+    { id: uid('SP'), code: 'SUP003', name: '宁波永盛五金制品厂', contact: '王老板', tel: '0574-87654321', type: '包装材料', status: '合作中', addr: '宁波市鄞州区' },
+    { id: uid('SP'), code: 'SUP004', name: '苏州精工密封科技有限公司', contact: '李工', tel: '0512-67891234', type: '原材料', status: '合作中', addr: '苏州市工业园区' },
+    { id: uid('SP'), code: 'SUP005', name: '东莞鑫达包装材料有限公司', contact: '赵经理', tel: '0769-22887766', type: '包装材料', status: '合作中', addr: '东莞市长安镇' },
+    { id: uid('SP'), code: 'SUP006', name: '佛山顺德华银电器有限公司', contact: '孙主管', tel: '0757-22334455', type: '辅料', status: '合作中', addr: '佛山市顺德区容桂街道' },
+    { id: uid('SP'), code: 'SUP007', name: '中山凯旋线束有限公司', contact: '周经理', tel: '0760-88990011', type: '原材料', status: '停用', addr: '中山市小榄镇' },
+    { id: uid('SP'), code: 'SUP008', name: '无锡瑞泰橡胶工业有限公司', contact: '吴经理', tel: '0510-65554433', type: '辅料', status: '合作中', addr: '无锡市新吴区' }
+  ];
   /* 产线：由工单引用去重生成 */
   const lineSeen = {}, line = [];
   RAW_WORK_ORDERS.forEach(([, , , , , , , code, name]) => {
@@ -758,14 +770,19 @@ function seed() {
     for (let j = 0; j < code.length; j++) h = (h * 31 + code.charCodeAt(j)) >>> 0;
     return { id: uid('DP'), code, name, manager: DEPT_NAMES[h % DEPT_NAMES.length], tel: '1' + (3 + (h >>> 2) % 7) + String(100000000 + (h >>> 5) % 900000000) };
   });
-  /* 入库单：采购入库×2 + 退料入库×1（演示） */
-  const sin = RAW_SIN.map(([no, type, date, person, lines], di) => ({
-    id: uid('SI'), no, type, whId: wh[0].id, whName: wh[0].name, status: '已入库', person, date,
-    items: lines.map(([matNo, qty, trayNo, t], li) => ({
-      matNo, matName: (mat.find(m => m.no === matNo) || {}).name || matNo, spec: '—', unit: '—',
-      batchNo: 'PC' + String(di * 100 + li + 1).padStart(4, '0'), qty, trayNo, inTime: t, inPerson: person
-    }))
-  }));
+  /* 入库单：采购入库×2（挂供应商）+ 退料入库×1（演示） */
+  const supOf = {}; supplier.forEach(s => supOf[s.code] = s);
+  const sin = RAW_SIN.map(([no, type, date, person, lines, supCode], di) => {
+    const sp = supCode ? supOf[supCode] : null;   /* 仅采购入库挂供应商 */
+    return {
+      id: uid('SI'), no, type, whId: wh[0].id, whName: wh[0].name, status: '已入库', person, date,
+      supplierId: sp ? sp.id : '', supplierName: sp ? sp.name : '',
+      items: lines.map(([matNo, qty, trayNo, t], li) => ({
+        matNo, matName: (mat.find(m => m.no === matNo) || {}).name || matNo, spec: '—', unit: '—',
+        batchNo: 'PC' + String(di * 100 + li + 1).padStart(4, '0'), qty, trayNo, inTime: t, inPerson: person
+      }))
+    };
+  });
   /* 出库单：MES生产发料1张 + 演示 生产发料×1 + 销售出库×1 */
   const sout = [{
     id: uid('SO'), no: RAW_OUTBOUND[0], type: '生产发料', woNo: RAW_OUTBOUND[1], whId: wh[0].id, whName: wh[0].name, status: '已出库',
@@ -778,7 +795,7 @@ function seed() {
       batchNo: 'PC' + String(di * 100 + li + 1).padStart(4, '0'), qty, trayNo, outTime: t, outPerson: person
     }))
   })));
-  DB.set('wh', wh); DB.set('line', line); DB.set('mat', mat); DB.set('dept', dept); DB.set('wo', wo); DB.set('bom', bom); DB.set('pick', pick);
+  DB.set('wh', wh); DB.set('supplier', supplier); DB.set('line', line); DB.set('mat', mat); DB.set('dept', dept); DB.set('wo', wo); DB.set('bom', bom); DB.set('pick', pick);
   DB.set('issue', issue); DB.set('ret', ret); DB.set('batch', batch);
   DB.set('sin', sin); DB.set('sout', sout);
   /* 盘点/调拨：初始为空 */

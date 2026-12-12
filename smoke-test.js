@@ -68,6 +68,11 @@ assert(DB.get('batch').every(b => b.expiryDate), '所有批次含效期 expiryDa
 assert(DB.get('mat').every(m => typeof m.safetyStock === 'number'), '所有物料含安全库存 safetyStock');
 assert(DB.get('log').length > 0, `seed 操作日志 ${DB.get('log').length} 条`);
 assert(DB.get('stocktake').length === 0 && DB.get('transfer').length === 0, '盘点/调拨初始为空');
+/* 供应商：8 个主数据 + 采购入库挂供应商 + 退料入库不挂 */
+assert(DB.get('supplier').length === 8, `seed 供应商 ${DB.get('supplier').length} 个`);
+const buyIn = DB.get('sin').filter(s => s.type === '采购入库');
+assert(buyIn.length === 2 && buyIn.every(s => s.supplierName), '采购入库单全部挂供应商');
+assert(DB.get('sin').filter(s => s.type === '退料入库').every(s => !s.supplierName), '退料入库不挂供应商');
 
 /* 渲染函数冒烟 */
 sandbox.renderStockBatch();
@@ -79,6 +84,7 @@ sandbox.renderStocktake();
 sandbox.renderTransfer();
 sandbox.renderLog();
 sandbox.renderBaseMat();
+sandbox.renderBaseSupplier();
 console.log('PASS: 全部渲染函数执行无异常');
 
 /* 效期状态计算 */

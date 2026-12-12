@@ -12,6 +12,7 @@ function renderStockIn() {
   renderTbody('tb-stock-in', rows, [
     { key: 'no' },
     { render: r => badge(r.type, r.type === '采购入库' ? 'b-info' : 'b-warn') },
+    { key: 'supplierName', render: r => r.type === '采购入库' ? esc(r.supplierName || '—') : '<span class="muted">—</span>' },
     { key: 'date' }, { key: 'whName' },
     { key: 'items', cls: 'num', render: r => r.items.length + ' 行' },
     { key: 'total', cls: 'num', render: r => fmt(r.items.reduce((s, i) => s + i.qty, 0)) },
@@ -36,6 +37,7 @@ function showDetail(type, id) {
     { k: isIn ? '入库人' : '出库人', v: d.person }
   ];
   if (d.woNo) headRows.push({ k: isIn ? '关联工单' : '关联工单', v: d.woNo });
+  if (isIn && d.type === '采购入库') headRows.push({ k: '供应商', v: d.supplierName || '—' });
   const headHtml = `<div class="form-grid" style="margin-bottom:16px">${headRows.map(h => `
     <div class="form-item"><label>${h.k}</label><div style="font-size:13.5px;font-weight:600;padding-top:6px">${esc(h.v)}</div></div>`).join('')}</div>`;
   const cols = isIn
@@ -63,7 +65,8 @@ function openStockInModal() {
     <div class="modal-body">
       <div class="form-grid">
         <div class="form-item"><label>入库单号</label><input class="inp" id="m-sin-no" placeholder="留空自动生成"></div>
-        <div class="form-item"><label>单据类型<em>*</em></label><select class="sel" id="m-sin-type"><option>采购入库</option><option>退料入库</option></select></div>
+        <div class="form-item"><label>单据类型<em>*</em></label><select class="sel" id="m-sin-type" onchange="toggleSinSupplier()"><option>采购入库</option><option>退料入库</option></select></div>
+        <div class="form-item" id="m-sin-sup-item"><label>供应商<em>*</em></label><select class="sel" id="m-sin-sup"><option value="">请选择供应商</option>${supplierOptions('m-sin-sup')}</select></div>
         <div class="form-item"><label>入库方式<em>*</em></label><select class="sel" id="m-sin-qc"><option value="direct">直接入库（免检）</option><option value="qc">待检入库（质检后放行）</option></select></div>
         <div class="form-item"><label>仓库<em>*</em></label><select class="sel" id="m-sin-wh">${whList.map(w => `<option value="${w.id}" data-name="${esc(w.name)}">${esc(w.name)}</option>`).join('')}</select></div>
         <div class="form-item"><label>入库日期</label><input class="inp" id="m-sin-date" type="date" value="${today()}"></div>
@@ -83,6 +86,12 @@ function openStockInModal() {
     </div>
     <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveStockIn()">提交入库单</button></div>`, 'wide');
   addInRow();
+  toggleSinSupplier();
+}
+/* 采购入库显示供应商（必填）；退料入库隐藏供应商 */
+function toggleSinSupplier() {
+  const isBuy = $('#m-sin-type').value === '采购入库';
+  $('#m-sin-sup-item').style.display = isBuy ? '' : 'none';
 }
 function addInRow() {
   const dict = matDict();
@@ -106,6 +115,14 @@ function saveStockIn() {
   const whId = $('#m-sin-wh').value, type = $('#m-sin-type').value;
   const qcMode = $('#m-sin-qc').value;   /* direct 直接入库 / qc 待检入库 */
   const person = $('#m-sin-person').value.trim() || 'admin';
+  /* 采购入库必须关联供应商（来料追溯） */
+  let supplierId = '', supplierName = '';
+  if (type === '采购入库') {
+    supplierId = $('#m-sin-sup').value;
+    const opt = $('#m-sin-sup').selectedOptions[0];
+    supplierName = opt ? opt.textContent.replace(/^SUP\d+\s·\s/, '') : '';
+    if (!supplierId) { toast('采购入库必须选择供应商', false); return; }
+  }
   const d = ($('#m-sin-date').value || today()).replaceAll('-', '');
   const ymd = d.slice(2);   // YYMMDD
   const batchPrefix = 'L' + ymd, trayPrefix = 'P' + ymd;
@@ -143,7 +160,7 @@ function saveStockIn() {
   const sin = DB.get('sin');
   const no = $('#m-sin-no').value.trim() || ('RK' + d + '-' + String(sin.length + 1).padStart(2, '0'));
   const pendingQc = qcMode === 'qc';
-  sin.push({ id: uid('SI'), no, type, whId, whName: wh.name, status: pendingQc ? '待检' : '已入库', person, date: $('#m-sin-date').value || today(), items });
+  sin.push({ id: uid('SI'), no, type, whId, whName: wh.name, status: pendingQc ? '待检' : '已入库', person, date: $('#m-sin-date').value || today(), supplierId, supplierName, items });
   DB.set('sin', sin);
   /* 待检入库：批次暂挂，质检通过后写入批次库存 */
   if (!pendingQc) {
@@ -155,7 +172,7 @@ function saveStockIn() {
     });
     DB.set('batch', batch);
   }
-  addLog('入库', no, `${type} · ${pendingQc ? '待检入库' : '直接入库'} · ${items.length} 行 · 总量 ${fmt(items.reduce((s, i) => s + i.qty, 0))} · 经办人 ${person}`);
+  addLog('入库', no, `${type} · ${supplierName ? '供应商 ' + supplierName + ' · ' : ''}${pendingQc ? '待检入库' : '直接入库'} · ${items.length} 行 · 总量 ${fmt(items.reduce((s, i) => s + i.qty, 0))} · 经办人 ${person}`);
   closeModal(); renderStockIn(); toast(pendingQc ? `入库单 ${no} 已创建（待检），质检通过后自动入账` : '入库单提交成功，批次库存已更新');
 }
 
