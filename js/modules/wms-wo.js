@@ -110,6 +110,8 @@ function renderBom() {
   const wo = DB.get('wo').find(w => w.no.includes(mono));
   const rows = wo ? DB.get('bom').filter(b => b.woId === wo.id) : [];
   renderTbody('tb-wo-bom', rows, [
+    { render: () => wo ? `<b>${esc(wo.no)}</b>` : '' },
+    { render: () => wo ? `<span class="muted">${esc(wo.no)}</span>` : '' },
     { key: 'matNo' }, { key: 'matName' },
     { key: 'qty', cls: 'num', render: r => fmt(r.qty) },
     { key: 'perUnit', cls: 'num', render: r => fmt(r.perUnit) },
