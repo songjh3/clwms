@@ -14,7 +14,7 @@ function renderWoQuery() {
     { key: 'date' }, { key: 'bomCount', render: r => { const n = DB.get('bom').filter(b => b.woId === r.id).length; return `<span class="muted">${n} 行</span>`; } },
     { render: r => badge(r.status, r.status === '已完成' ? 'b-ok' : r.status === '发料中' ? 'b-warn' : 'b-gray') },
     { render: r => `<button class="btn-link" onclick="go('wo-bom');$('#q-bom-mono').value='${esc(r.no)}';renderBom()">BOM</button>` }
-  ], '暂无工单数据');
+  ], '暂无工单数据', 'wo-query');
   $('#cnt-wo-query').textContent = `共 ${rows.length} 条记录`;
 }
 function resetWoQuery() { ['#q-wo-no', '#q-wo-prod'].forEach(s => $(s).value = ''); $('#q-wo-line').value = ''; $('#q-wo-status').value = ''; renderWoQuery(); }
@@ -35,7 +35,7 @@ function openWoModal() {
       <div style="margin-top:18px">
         <label style="font-size:12.5px;color:var(--text-2);display:block;margin-bottom:6px">BOM 明细（物料行）</label>
         <div class="bom-editor">
-          <div class="row" style="background:#f8fafc;font-size:12px;color:var(--text-2)">
+          <div class="row" style="background:#f5f7fa;font-size:12px;color:var(--text-2)">
             <span>物料编码</span><span>物料名称</span><span>规格</span><span>单台用量</span><span>需求数(自动)</span><span></span>
           </div>
           <div id="m-bom-rows"></div>
@@ -114,7 +114,7 @@ function renderBom() {
     { key: 'qty', cls: 'num', render: r => fmt(r.qty) },
     { key: 'perUnit', cls: 'num', render: r => fmt(r.perUnit) },
     { key: 'way' }, { key: 'lineNo', cls: 'muted' }
-  ], wo ? '该工单暂无 BOM 物料行' : '未找到该 MO号/工单号，请检查输入');
+  ], wo ? '该工单暂无 BOM 物料行' : '未找到该 MO号/工单号，请检查输入', 'wo-bom');
 }
 
 /* ================= 1.3 工单发料清单（源自种子 Excel：MO号/工单号/料号 查询 + 明细弹窗） ================= */
@@ -135,7 +135,7 @@ function renderWoIssueList() {
     { key: 'openQty', cls: 'num', render: r => `<b style="color:${r.openQty > 0 ? 'var(--warn)' : 'var(--text-3)'}">${fmt(r.openQty)}</b>` },
     { render: r => badge(r.shipped >= r.planQty ? '已发足' : r.shipped > 0 ? '部分发料' : '未发料', r.shipped >= r.planQty ? 'b-ok' : r.shipped > 0 ? 'b-warn' : 'b-gray') },
     { render: r => `<button class="btn-link" onclick="showIssueDetail('${r.woId}','${r.matNo}')">明细</button>` }
-  ], '暂无符合条件的发料清单');
+  ], '暂无符合条件的发料清单', 'wo-issue-list');
 }
 function resetWoIssueList() { ['#q-il-mono', '#q-il-mat'].forEach(s => $(s).value = ''); renderWoIssueList(); }
 

@@ -15,7 +15,7 @@ function renderIssueDetail() {
     { key: 'outNo', render: r => esc(r.outNo || '—') },
     { key: 'loc', render: r => esc(r.loc) },
     { key: 'date' }, { key: 'person' }
-  ], '暂无发料记录');
+  ], '暂无发料记录', 'issue-detail');
   $('#cnt-issue-detail').textContent = `共 ${rows.length} 条记录`;
 }
 function resetIssueDetail() { ['#q-is-mono', '#q-is-mat', '#q-is-date'].forEach(s => $(s).value = ''); renderIssueDetail(); }
@@ -115,7 +115,7 @@ function renderWoReturn() {
     { key: 'qty', cls: 'num', render: r => `<b style="color:var(--warn)">${fmt(r.qty)}</b>` },
     { key: 'left', cls: 'num', render: r => fmt(r.left) },
     { key: 'date' }, { key: 'person' }, { key: 'remark', render: r => esc(r.remark) || '<span class="muted">—</span>' }
-  ], '暂无退料记录');
+  ], '暂无退料记录', 'wo-return');
   $('#cnt-wo-return').textContent = `共 ${rows.length} 条记录`;
 }
 function resetWoReturn() { ['#q-ret-no', '#q-ret-mat'].forEach(s => $(s).value = ''); renderWoReturn(); }

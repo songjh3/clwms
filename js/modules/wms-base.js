@@ -8,7 +8,7 @@ function renderBaseWh() {
   renderTbody('tb-base-wh', rows, [
     { key: 'code' }, { key: 'name' }, { key: 'type' }, { key: 'addr' }, { key: 'manager' }, { key: 'tel' },
     { render: r => `<button class="btn-link" onclick="openWhModal('${r.id}')">编辑</button> <button class="btn-link danger" onclick="delWh('${r.id}')">删除</button>` }
-  ], '暂无仓库数据');
+  ], '暂无仓库数据', 'base-wh');
 }
 function openWhModal(id) {
   const w = id ? DB.get('wh').find(x => x.id === id) : null;
@@ -54,7 +54,7 @@ function renderBaseLine() {
     { key: 'code' }, { key: 'name' }, { key: 'workshop' }, { key: 'type' },
     { render: r => badge(r.status, r.status === '生产中' ? 'b-ok' : 'b-gray') },
     { render: r => `<button class="btn-link" onclick="openLineModal('${r.id}')">编辑</button> <button class="btn-link danger" onclick="delLine('${r.id}')">删除</button>` }
-  ], '暂无产线数据');
+  ], '暂无产线数据', 'base-line');
 }
 function openLineModal(id) {
   const l = id ? DB.get('line').find(x => x.id === id) : null;
@@ -99,7 +99,7 @@ function renderBaseMat() {
   renderTbody('tb-base-mat', rows, [
     { key: 'no' }, { key: 'name' }, { key: 'spec' }, { key: 'unit' }, { key: 'type' },
     { render: r => `<button class="btn-link" onclick="openMatModal('${r.id}')">编辑</button> <button class="btn-link danger" onclick="delMat('${r.id}')">删除</button>` }
-  ], '暂无物料数据');
+  ], '暂无物料数据', 'base-mat');
   $('#cnt-base-mat').textContent = `共 ${rows.length} 个物料`;
 }
 function resetBaseMat() { ['#q-mat-no', '#q-mat-name'].forEach(s => $(s).value = ''); $('#q-mat-type').value = ''; renderBaseMat(); }
@@ -145,7 +145,7 @@ function renderBaseDept() {
   renderTbody('tb-base-dept', rows, [
     { key: 'code' }, { key: 'name' }, { key: 'manager' }, { key: 'tel' },
     { render: r => `<button class="btn-link" onclick="openDeptModal('${r.id}')">编辑</button> <button class="btn-link danger" onclick="delDept('${r.id}')">删除</button>` }
-  ], '暂无部门数据');
+  ], '暂无部门数据', 'base-dept');
 }
 function resetBaseDept() { ['#q-dept-code', '#q-dept-name'].forEach(s => $(s).value = ''); renderBaseDept(); }
 function openDeptModal(id) {

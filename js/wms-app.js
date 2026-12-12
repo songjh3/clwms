@@ -27,7 +27,7 @@ const MENUS = [
   ]},
   { group: '工单管理', icon: 'fa-file-lines', pages: [
     { id: 'wo-query',   name: '工单查询',   icon: 'fa-magnifying-glass' },
-    { id: 'wo-bom',     name: '工单BOM',    icon: 'fa-list-tree' },
+    { id: 'wo-bom',     name: '工单BOM',    icon: 'fa-diagram-project' },
     { id: 'wo-issue-list', name: '工单发料清单', icon: 'fa-clipboard-list' }
   ]},
   { group: '发料管理', icon: 'fa-truck-ramp-box', pages: [
@@ -183,10 +183,73 @@ function fillWhSelect(sel) {
 }
 
 /* ================= 通用表格渲染 ================= */
-function renderTbody(tbId, rows, cols, emptyText) {
+const PAGINATION = {};   // { pageId: { page, size } }
+
+function renderTbody(tbId, rows, cols, emptyText, pageId) {
   const tb = $('#' + tbId);
-  if (!rows.length) { tb.innerHTML = `<tr><td colspan="${cols.length}"><div class="empty"><i class="fa-solid fa-inbox"></i>${emptyText}</div></td></tr>`; return; }
-  tb.innerHTML = rows.map(r => `<tr>${cols.map(c => `<td class="${c.cls || ''}">${c.render ? c.render(r) : esc(r[c.key] ?? '')}</td>`).join('')}</tr>`).join('');
+  if (!rows.length) {
+    tb.innerHTML = `<tr><td colspan="${cols.length}"><div class="empty"><i class="fa-solid fa-inbox"></i>${emptyText}</div></td></tr>`;
+    if (pageId) renderPagination(pageId, 0);
+    return;
+  }
+  /* 分页：默认 15 行/页 */
+  if (pageId) {
+    const st = PAGINATION[pageId] || (PAGINATION[pageId] = { page: 1, size: 15 });
+    const total = rows.length;
+    const totalPages = Math.max(1, Math.ceil(total / st.size));
+    if (st.page > totalPages) st.page = totalPages;
+    const start = (st.page - 1) * st.size;
+    const pageRows = rows.slice(start, start + st.size);
+    tb.innerHTML = pageRows.map(r => `<tr>${cols.map(c => `<td class="${c.cls || ''}">${c.render ? c.render(r) : esc(r[c.key] ?? '')}</td>`).join('')}</tr>`).join('');
+    renderPagination(pageId, total, st);
+  } else {
+    tb.innerHTML = rows.map(r => `<tr>${cols.map(c => `<td class="${c.cls || ''}">${c.render ? c.render(r) : esc(r[c.key] ?? '')}</td>`).join('')}</tr>`).join('');
+  }
+}
+
+function renderPagination(pageId, total, st) {
+  const el = $('#pg-' + pageId);
+  if (!el) return;
+  if (!st) { st = PAGINATION[pageId] || { page: 1, size: 15 }; }
+  const totalPages = Math.max(1, Math.ceil(total / st.size));
+  const start = total === 0 ? 0 : (st.page - 1) * st.size + 1;
+  const end = Math.min(st.page * st.size, total);
+  /* 智能页码：始终显示首页/末页/当前±2 */
+  const pages = [];
+  pages.push(1);
+  for (let i = st.page - 2; i <= st.page + 2; i++) { if (i > 1 && i < totalPages) pages.push(i); }
+  if (totalPages > 1) pages.push(totalPages);
+  const uniquePages = [...new Set(pages)].sort((a, b) => a - b);
+  const btns = uniquePages.map(p => {
+    const sep = p - (uniquePages[uniquePages.indexOf(p) - 1] || 0) > 1 ? '<span class="pg-ellipsis">…</span>' : '';
+    return sep + `<button class="pg-btn ${p === st.page ? 'active' : ''}" onclick="goPage('${pageId}',${p})">${p}</button>`;
+  }).join('');
+  el.innerHTML = `
+    <span class="pg-total">共 ${total} 条${total > st.size ? `，第 ${start}-${end} 条` : ''}</span>
+    <div class="pg-sizes">每页
+      <select onchange="changePageSize('${pageId}',Number(this.value))">
+        ${[15, 20, 50, 100].map(n => `<option value="${n}" ${n === st.size ? 'selected' : ''}>${n}</option>`).join('')}
+      </select> 条
+    </div>
+    <div class="pg-nav">
+      <button class="pg-btn" onclick="goPage('${pageId}',1)" ${st.page <= 1 ? 'disabled' : ''}><i class="fa-solid fa-angle-double-left"></i></button>
+      <button class="pg-btn" onclick="goPage('${pageId}',${st.page - 1})" ${st.page <= 1 ? 'disabled' : ''}><i class="fa-solid fa-angle-left"></i></button>
+      ${btns}
+      <button class="pg-btn" onclick="goPage('${pageId}',${st.page + 1})" ${st.page >= totalPages ? 'disabled' : ''}><i class="fa-solid fa-angle-right"></i></button>
+      <button class="pg-btn" onclick="goPage('${pageId}',${totalPages})" ${st.page >= totalPages ? 'disabled' : ''}><i class="fa-solid fa-angle-double-right"></i></button>
+    </div>`;
+}
+
+function goPage(pageId, page) {
+  if (!PAGINATION[pageId]) PAGINATION[pageId] = { page: 1, size: 15 };
+  PAGINATION[pageId].page = page;
+  (RENDER[pageId] || (() => {}))();
+}
+function changePageSize(pageId, size) {
+  if (!PAGINATION[pageId]) PAGINATION[pageId] = { page: 1, size: 15 };
+  PAGINATION[pageId].size = size;
+  PAGINATION[pageId].page = 1;
+  (RENDER[pageId] || (() => {}))();
 }
 const badge = (t, cls) => `<span class="badge ${cls}"><i class="fa-solid fa-circle"></i>${esc(t)}</span>`;
 
