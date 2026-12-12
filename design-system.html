@@ -251,7 +251,7 @@ table.st tr:last-child td{border-bottom:none}
         <div class="spec"><span class="no">S2</span><span class="txt"><b>卡片内边距</b> 14px 16px（头部/工具栏），20px 24px（弹窗正文）</span></div>
         <div class="spec"><span class="no">S3</span><span class="txt"><b>表格单元格</b> padding: 12px 16px，行高约 40px</span></div>
         <div class="spec"><span class="no">S4</span><span class="txt"><b>工具栏元素间距</b> gap: 10px；表单栅格列间距 16px</span></div>
-        <div class="spec"><span class="no">S5</span><span class="txt"><b>分页区</b> padding: 12px 16px，与表格以 1px 分割线分隔</span></div>
+        <div class="spec"><span class="no">S5</span><span class="txt"><b>分页区</b> 左右布局：左侧「共 N 条」，右侧「X 条/页」+ 翻页按钮；单页时隐藏翻页按钮，仅保留总数与每页条数</span></div>
       </div>
     </section>
 
@@ -422,14 +422,18 @@ table.st tr:last-child td{border-bottom:none}
         <div class="pagination">
           <div class="pg-left">
             <span class="pg-total">共 427 条，第 1-15 条</span>
-            <div class="pg-sizes">每页 <select><option>15</option><option>20</option><option>50</option><option>100</option></select> 条</div>
           </div>
-          <div class="pg-nav">
-            <button class="pg-btn" disabled><i class="fa-solid fa-angle-double-left"></i></button>
-            <button class="pg-btn active">1</button>
-            <button class="pg-btn">2</button>
-            <button class="pg-btn">3</button>
-            <button class="pg-btn"><i class="fa-solid fa-angle-right"></i></button>
+          <div class="pg-right">
+            <div class="pg-sizes"><select><option>15 条/页</option><option>20 条/页</option><option>50 条/页</option><option>100 条/页</option></select></div>
+            <div class="pg-nav">
+              <button class="pg-btn" disabled title="首页"><i class="fa-solid fa-angle-double-left"></i></button>
+              <button class="pg-btn" disabled title="上一页"><i class="fa-solid fa-angle-left"></i></button>
+              <button class="pg-btn active">1</button>
+              <span class="pg-ellipsis">…</span>
+              <button class="pg-btn">15</button>
+              <button class="pg-btn" title="下一页"><i class="fa-solid fa-angle-right"></i></button>
+              <button class="pg-btn" title="末页"><i class="fa-solid fa-angle-double-right"></i></button>
+            </div>
           </div>
         </div>
         <table class="st" style="margin-top:16px">

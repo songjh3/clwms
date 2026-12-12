@@ -239,19 +239,22 @@ function renderPagination(pageId, total, st) {
   el.innerHTML = `
     <div class="pg-left">
       <span class="pg-total">共 ${total} 条${total > st.size ? `，第 ${start}-${end} 条` : ''}</span>
-      <div class="pg-sizes">每页
-        <select onchange="changePageSize('${pageId}',Number(this.value))">
-          ${[15, 20, 50, 100].map(n => `<option value="${n}" ${n === st.size ? 'selected' : ''}>${n}</option>`).join('')}
-        </select> 条
-      </div>
     </div>
-    ${totalPages > 1 ? `<div class="pg-nav">
-      <button class="pg-btn" onclick="goPage('${pageId}',1)" ${st.page <= 1 ? 'disabled' : ''}><i class="fa-solid fa-angle-double-left"></i></button>
-      <button class="pg-btn" onclick="goPage('${pageId}',${st.page - 1})" ${st.page <= 1 ? 'disabled' : ''}><i class="fa-solid fa-angle-left"></i></button>
-      ${btns}
-      <button class="pg-btn" onclick="goPage('${pageId}',${st.page + 1})" ${st.page >= totalPages ? 'disabled' : ''}><i class="fa-solid fa-angle-right"></i></button>
-      <button class="pg-btn" onclick="goPage('${pageId}',${totalPages})" ${st.page >= totalPages ? 'disabled' : ''}><i class="fa-solid fa-angle-double-right"></i></button>
-    </div>` : ''}`;
+    <div class="pg-right">
+      <div class="pg-sizes">
+        <select onchange="changePageSize('${pageId}',Number(this.value))" title="每页条数">
+          ${[15, 20, 50, 100].map(n => `<option value="${n}" ${n === st.size ? 'selected' : ''}>${n} 条/页</option>`).join('')}
+        </select>
+      </div>
+      ${totalPages > 1 ? `<div class="pg-nav">
+        <button class="pg-btn" onclick="goPage('${pageId}',1)" ${st.page <= 1 ? 'disabled' : ''} title="首页"><i class="fa-solid fa-angle-double-left"></i></button>
+        <button class="pg-btn" onclick="goPage('${pageId}',${st.page - 1})" ${st.page <= 1 ? 'disabled' : ''} title="上一页"><i class="fa-solid fa-angle-left"></i></button>
+        ${btns}
+        <button class="pg-btn" onclick="goPage('${pageId}',${st.page + 1})" ${st.page >= totalPages ? 'disabled' : ''} title="下一页"><i class="fa-solid fa-angle-right"></i></button>
+        <button class="pg-btn" onclick="goPage('${pageId}',${totalPages})" ${st.page >= totalPages ? 'disabled' : ''} title="末页"><i class="fa-solid fa-angle-double-right"></i></button>
+      </div>` : ''}
+    </div>
+  `;
 }
 
 function goPage(pageId, page) {
