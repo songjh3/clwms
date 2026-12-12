@@ -247,11 +247,11 @@ function renderPagination(pageId, total, st) {
         </select>
       </div>
       ${totalPages > 1 ? `<div class="pg-nav">
-        <button class="pg-btn" onclick="goPage('${pageId}',1)" ${st.page <= 1 ? 'disabled' : ''} title="首页"><i class="fa-solid fa-angle-double-left"></i></button>
-        <button class="pg-btn" onclick="goPage('${pageId}',${st.page - 1})" ${st.page <= 1 ? 'disabled' : ''} title="上一页"><i class="fa-solid fa-angle-left"></i></button>
+        <button class="pg-btn pg-text" onclick="goPage('${pageId}',1)" ${st.page <= 1 ? 'disabled' : ''} title="首页"><i class="fa-solid fa-angle-double-left"></i>首页</button>
+        <button class="pg-btn pg-text" onclick="goPage('${pageId}',${st.page - 1})" ${st.page <= 1 ? 'disabled' : ''} title="上一页"><i class="fa-solid fa-angle-left"></i>上一页</button>
         ${btns}
-        <button class="pg-btn" onclick="goPage('${pageId}',${st.page + 1})" ${st.page >= totalPages ? 'disabled' : ''} title="下一页"><i class="fa-solid fa-angle-right"></i></button>
-        <button class="pg-btn" onclick="goPage('${pageId}',${totalPages})" ${st.page >= totalPages ? 'disabled' : ''} title="末页"><i class="fa-solid fa-angle-double-right"></i></button>
+        <button class="pg-btn pg-text" onclick="goPage('${pageId}',${st.page + 1})" ${st.page >= totalPages ? 'disabled' : ''} title="下一页">下一页<i class="fa-solid fa-angle-right"></i></button>
+        <button class="pg-btn pg-text" onclick="goPage('${pageId}',${totalPages})" ${st.page >= totalPages ? 'disabled' : ''} title="末页">末页<i class="fa-solid fa-angle-double-right"></i></button>
       </div>` : ''}
     </div>
   `;
