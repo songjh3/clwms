@@ -245,13 +245,13 @@ function renderPagination(pageId, total, st) {
         </select> 条
       </div>
     </div>
-    <div class="pg-nav">
+    ${totalPages > 1 ? `<div class="pg-nav">
       <button class="pg-btn" onclick="goPage('${pageId}',1)" ${st.page <= 1 ? 'disabled' : ''}><i class="fa-solid fa-angle-double-left"></i></button>
       <button class="pg-btn" onclick="goPage('${pageId}',${st.page - 1})" ${st.page <= 1 ? 'disabled' : ''}><i class="fa-solid fa-angle-left"></i></button>
       ${btns}
       <button class="pg-btn" onclick="goPage('${pageId}',${st.page + 1})" ${st.page >= totalPages ? 'disabled' : ''}><i class="fa-solid fa-angle-right"></i></button>
       <button class="pg-btn" onclick="goPage('${pageId}',${totalPages})" ${st.page >= totalPages ? 'disabled' : ''}><i class="fa-solid fa-angle-double-right"></i></button>
-    </div>`;
+    </div>` : ''}`;
 }
 
 function goPage(pageId, page) {
