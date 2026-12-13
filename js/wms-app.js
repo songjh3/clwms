@@ -316,7 +316,7 @@ $('#menuBtn').addEventListener('click', () => $('#sidebar').classList.toggle('op
 buildNav();
 /* 种子版本自愈：种子数据更新后版本号变化，浏览器自动清空旧数据重置，
    避免残留旧 localStorage 导致查询异常（无需手动点"重置种子数据"） */
-const SEED_VER = 'wms-20261212-7';
+const SEED_VER = 'wms-20261213-9';
 if (localStorage.getItem('wms_seedVer') !== SEED_VER) {
   ['wo', 'bom', 'pick', 'issue', 'ret', 'batch', 'sin', 'sout', 'wh', 'line', 'mat', 'dept', 'supplier', 'stocktake', 'transfer', 'log'].forEach(k => localStorage.removeItem('wms_' + k));
   seed();

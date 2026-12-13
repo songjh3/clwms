@@ -11,7 +11,9 @@ function renderWoQuery() {
     (!no || w.no.includes(no)) && (!prod || w.prod.includes(prod)) && (!sku || w.sku.includes(sku)) &&
     (!lineId || w.lineId === lineId) && (!status || w.status === status));
   renderTbody('tb-wo-query', rows, [
-    { key: 'no' }, { key: 'sku' }, { key: 'prod' }, { key: 'lineName' }, { key: 'qty', cls: 'num', render: r => fmt(r.qty) },
+    { key: 'no' }, { key: 'sku' }, { key: 'prod' }, { key: 'lineName' },
+    { key: 'process', render: r => r.process ? `<span class="muted">${esc(r.process)}</span>` : '—' },
+    { key: 'qty', cls: 'num', render: r => fmt(r.qty) },
     { key: 'date' }, { key: 'bomCount', render: r => { const n = DB.get('bom').filter(b => b.woId === r.id).length; return `<span class="muted">${n} 行</span>`; } },
     { render: r => badge(r.status, r.status === '已完成' ? 'b-ok' : r.status === '发料中' ? 'b-warn' : 'b-gray') },
     { render: r => `<button class="btn-link" onclick="go('wo-bom');$('#q-bom-mono').value='${esc(r.no)}';renderBom()">BOM</button>` }
