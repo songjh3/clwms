@@ -17,7 +17,10 @@ function renderStockBatch() {
   renderTbody('tb-stock-batch', rows, [
     { key: 'matNo' }, { key: 'matName' }, { key: 'batchNo' },
     { key: 'qty', cls: 'num', render: r => `<b>${fmt(r.qty)}</b>` },
-    { key: 'whName' }, { key: 'loc', render: r => `<span title="${esc(r.loc || '')}">${esc(whLabel(r.loc))}</span>` }, { key: 'trayNo', render: r => esc(r.trayNo || '—') }, { key: 'inTime' },
+    /* 存储地点=U9 子库(X开头，拼中文名)；仓库库位=GL 开头，两者严格区分不混淆 */
+    { key: 'storage', render: r => `<span title="${esc(r.storage || '')}">${esc(whLabel(r.storage))}</span>` },
+    { key: 'loc', cls: 'muted', render: r => esc(r.loc || '—') },
+    { key: 'trayNo', render: r => esc(r.trayNo || '—') }, { key: 'inTime' },
     { key: 'expiryDate', render: r => esc(r.expiryDate || '—') },
     { key: 'expiryDate', render: r => { const s = expiryStatus(r.expiryDate); return badge(s.t, s.cls); } }
   ], '暂无批次库存', 'stock-batch');

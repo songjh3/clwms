@@ -1,5 +1,5 @@
 /**
- * 材料仓 · 基础设置：仓库 / 产线 / 物料 / 部门
+ * 材料仓 · 基础设置：仓库 / 产线 / 物料 / 部门 / 抽样规则
  */
 /* ================= 6.1 仓库信息 ================= */
 function renderBaseWh() {
@@ -240,5 +240,31 @@ function delDept(id) {
   if (!confirm('确定删除该部门？')) return;
   DB.set('dept', DB.get('dept').filter(d => d.id !== id));
   renderBaseDept(); toast('部门已删除');
+}
+
+/* ================= 6.5 抽样规则（源自 WMS 抽样方案接口） ================= */
+function renderBaseSample() {
+  const type = $('#q-sp-type').value, status = $('#q-sp-status').value, kw = $('#q-sp-kw').value.trim();
+  const rows = DB.get('samplePlan').filter(r =>
+    (!type || r.sampleType === type) &&
+    (!status || r.openStatus === status) &&
+    (!kw || String(r.startQty).includes(kw) || String(r.endQty).includes(kw))
+  );
+  renderTbody('tb-base-sample', rows, [
+    { key: 'no' },
+    { key: 'startQty', cls: 'num', render: r => fmt(r.startQty) },
+    { key: 'endQty', cls: 'num', render: r => fmt(r.endQty) },
+    { key: 'sampleQty', cls: 'num', render: r => `<b>${fmt(r.sampleQty)}</b>` },
+    { render: r => `<span class="muted">${esc(r.sampleType)}</span>` },
+    { key: 're', cls: 'num' },
+    { key: 'ac', cls: 'num' },
+    { render: r => r.openStatus === 'Y' ? badge('有效', 'b-ok') : badge('停用', 'b-danger') },
+    { key: 'addWho' }, { key: 'addDate' },
+    { render: r => esc(r.notes) === '—' ? '<span class="muted">—</span>' : esc(r.notes) }
+  ], '暂无抽样规则', 'base-sample');
+}
+function resetBaseSample() {
+  $('#q-sp-type').value = ''; $('#q-sp-status').value = ''; $('#q-sp-kw').value = '';
+  renderBaseSample();
 }
 

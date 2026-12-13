@@ -54,7 +54,11 @@ function loadIssueStock() {
   const matNo = $('#m-is-mat').value;
   const stock = DB.get('batch').filter(b => b.matNo === matNo);
   $('#m-is-stock').innerHTML = stock.length ? stock.map(b => `<option value="${b.id}" data-loc="${esc(b.loc)}">${esc(b.batchNo)}（库存 ${fmt(b.qty)}）</option>`).join('') : '<option value="">该物料暂无库存批次</option>';
+  /* 切换物料时先清空旧库位，再按默认选中的首个批次自动带出 */
+  const locEl = $('#m-is-loc');
+  if (locEl) locEl.value = '';
   syncIssueAvail();
+  syncStockInfo();
 }
 function syncIssueAvail() {
   const opt = $('#m-is-mat').selectedOptions[0];
@@ -135,10 +139,9 @@ function openReturnModal() {
         <div class="form-item"><label>剩余可退</label><input class="inp" id="m-ret-left" readonly placeholder="自动带出"></div>
         <div class="form-item full"><label>本次退料数量<em>*</em></label><input class="inp" id="m-ret-qty" type="number" min="0" placeholder="退料数量（不能大于剩余可退）"></div>
         <div class="form-item"><label>退料日期</label><input class="inp" id="m-ret-date" type="date" value="${today()}"></div>
-        <div class="form-item"><label>退料人</label><input class="inp" id="m-ret-person" placeholder="退料人姓名"></div>
         <div class="form-item full"><label>备注</label><input class="inp" id="m-ret-remark" placeholder="退料原因 / 备注"></div>
       </div>
-      <p class="hint" style="margin-top:12px">校验：本次退料数量不能大于「已发数量 − 已退数量」；提交后自动生成退料入库单号并写入入库单，批次库存相应增加。</p>
+      <p class="hint" style="margin-top:12px">校验：本次退料数量不能大于「已发数量 − 已退数量」；退料人默认为当前操作人（仓库管理员），无需填写；提交后自动生成退料入库单号并写入入库单，批次库存相应增加。</p>
     </div>
     <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveReturn()">提交退料</button></div>`);
   loadReturnMaterials();
@@ -183,7 +186,7 @@ function saveReturn() {
   const issues = DB.get('issue').filter(i => i.woId === woId && i.matNo === matNo);
   const issue = issues[0] || { woNo: DB.get('wo').find(w => w.id === woId)?.no, matName: opt.textContent.split('（')[0] };
   const date = $('#m-ret-date').value || today();
-  const person = $('#m-ret-person').value.trim() || '—';
+  const person = '仓库管理员';   // 退料人默认当前操作人，表单无需填写
   /* 自动生成退料入库单号并写入入库单（退料入库） */
   const sin = DB.get('sin');
   const inNo = 'RL' + date.replaceAll('-', '') + '-' + String(sin.filter(s => s.type === '退料入库').length + 1).padStart(2, '0');

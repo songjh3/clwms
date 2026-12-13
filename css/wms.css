@@ -99,6 +99,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:11px;min-width:720px}
 .tbl tbody tr:last-child td{border-bottom:none}
 .tbl .num{text-align:right;font-variant-numeric:tabular-nums}
 .tbl .muted{color:var(--text-3)}
+/* 系统按公式派生的只读字段：灰底灰字，提示不可手改 */
+.tbl .ro-num{text-align:right;font-variant-numeric:tabular-nums;color:var(--text-3);background:#f7f7f7}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:0 6px;border-radius:4px;font-size:11px;font-weight:400;white-space:nowrap;line-height:18px;border:1px solid transparent}
 .badge i{font-size:8px}
 .b-ok{background:var(--ok-bg);color:#237804;border-color:#b7eb8f}

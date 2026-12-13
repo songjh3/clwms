@@ -121,8 +121,14 @@ function renderBom() {
     { render: () => wo ? `<span class="muted">${esc(wo.sku || '—')}</span>` : '' },
     { key: 'matNo' }, { key: 'matName' },
     { key: 'storage', render: r => `<span title="${esc(r.storage || '')}">${esc(whLabel(r.storage))}</span>` },
-    { key: 'qty', cls: 'num', render: r => fmt(r.qty) },
-    { key: 'perUnit', cls: 'num', render: r => fmt(r.perUnit) },
+    /* 灰底三列：工单台数 × 单台用量 = 标准用量（系统派生，只读） */
+    { key: 'woQty', cls: 'ro-num', render: r => fmt(r.woQty) },
+    { key: 'perUnit', cls: 'ro-num', render: r => fmt(r.perUnit) },
+    { key: 'qty', cls: 'ro-num', render: r => fmt(r.qty) },
+    { key: 'planQty', cls: 'num', render: r => fmt(r.planQty) },
+    { key: 'shipped', cls: 'num', render: r => fmt(r.shipped) },
+    { key: 'returned', cls: 'num', render: r => fmt(r.returned) },
+    { key: 'openQty', cls: 'num', render: r => `<b style="color:${r.openQty > 0 ? 'var(--warn)' : 'var(--text-3)'}">${fmt(r.openQty)}</b>` },
     { key: 'way' }, { key: 'lineNo', cls: 'muted' }
   ], wo ? '该工单暂无 BOM 物料行' : (mono || skuQ ? '未找到该工单，请检查 MO号/工单号/整机料号' : '请输入 MO号/工单号 或 整机料号查询'), 'wo-bom');
 }
@@ -130,19 +136,26 @@ function renderBom() {
 /* ================= 1.3 工单发料清单（源自种子 Excel：MO号/工单号/料号 查询 + 明细弹窗） ================= */
 function renderWoIssueList() {
   const mono = $('#q-il-mono').value.trim(), matNo = $('#q-il-mat').value.trim();
-  const nameOf = {};
+  const nameOf = {}, skuOf = {};
   DB.get('mat').forEach(m => nameOf[m.no] = m.name);
   DB.get('bom').forEach(b => { if (!nameOf[b.matNo]) nameOf[b.matNo] = b.matName; });
+  DB.get('wo').forEach(w => skuOf[w.id] = w.sku);
   const rows = DB.get('pick').filter(p =>
     (!mono || p.woNo.includes(mono)) && (!matNo || p.matNo.includes(matNo)));
   renderTbody('tb-wo-issue-list', rows, [
     { render: r => `<b>${esc(r.woNo)}</b>` },
     { render: r => `<span class="muted">${esc(r.woNo)}</span>` },
+    { render: r => `<span class="muted">${esc(skuOf[r.woId] || '—')}</span>` },
     { key: 'matNo' },
     { render: r => esc(nameOf[r.matNo] || r.matNo) },
     { key: 'storage', render: r => `<span title="${esc(r.storage || '')}">${esc(whLabel(r.storage))}</span>` },
+    /* 灰底三列：工单台数 × 单台用量 = 标准用量（系统派生，只读） */
+    { key: 'woQty', cls: 'ro-num', render: r => fmt(r.woQty) },
+    { key: 'perUnit', cls: 'ro-num', render: r => fmt(r.perUnit) },
+    { key: 'qty', cls: 'ro-num', render: r => fmt(r.qty) },
     { key: 'planQty', cls: 'num', render: r => fmt(r.planQty) },
     { key: 'shipped', cls: 'num', render: r => fmt(r.shipped) },
+    { key: 'returned', cls: 'num', render: r => fmt(r.returned) },
     { key: 'openQty', cls: 'num', render: r => `<b style="color:${r.openQty > 0 ? 'var(--warn)' : 'var(--text-3)'}">${fmt(r.openQty)}</b>` },
     { render: r => badge(r.shipped >= r.planQty ? '已发足' : r.shipped > 0 ? '部分发料' : '未发料', r.shipped >= r.planQty ? 'b-ok' : r.shipped > 0 ? 'b-warn' : 'b-gray') },
     { render: r => `<button class="btn-link" onclick="showIssueDetail('${r.woId}','${r.matNo}')">明细</button>` }

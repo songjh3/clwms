@@ -11,7 +11,7 @@ function renderTransfer() {
     { render: r => `${esc(r.fromWhName)} <i class="fa-solid fa-arrow-right" style="font-size:10px;color:var(--text-3)"></i> ${esc(r.toWhName)}` },
     { render: r => {
       const b = DB.get('batch').find(x => x.id === (r.items[0] || {}).batchId);
-      return `<span title="${esc(b?.loc || '')}">${esc(whLabel(b?.loc))}</span>`;
+      return `<span title="${esc(b?.storage || '')}">${esc(whLabel(b?.storage))}</span>`;
     } },
     { key: 'items', cls: 'num', render: r => r.items.length + ' 行' },
     { key: 'total', cls: 'num', render: r => fmt(r.items.reduce((s, i) => s + i.qty, 0)) },
@@ -123,7 +123,7 @@ function showTransferDetail(id) {
   const batchOf = {}; DB.get('batch').forEach(b => batchOf[b.id] = b);
   const rowsHtml = d.items.map(it => `<tr>
     <td>${esc(it.matNo)}</td><td>${esc(it.matName)}</td><td>${esc(it.batchNo)}</td>
-    <td><span title="${esc(batchOf[it.batchId]?.loc || '')}">${esc(whLabel(batchOf[it.batchId]?.loc))}</span></td>
+    <td><span title="${esc(batchOf[it.batchId]?.storage || '')}">${esc(whLabel(batchOf[it.batchId]?.storage))}</span></td>
     <td class="num"><b>${fmt(it.qty)}</b></td>
   </tr>`).join('');
   openModal(`

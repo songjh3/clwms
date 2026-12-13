@@ -68,7 +68,7 @@
             <span class="hint">输入 MO 号或工单号查询该工单的 BOM 物料行</span>
           </div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
-            <th>MO号</th><th>工单号</th><th>整机料号</th><th>物料编码</th><th>物料名称</th><th>存储地点</th><th class="num">计划用量(工单总量)</th><th class="num">单台用量</th><th>发料方式</th><th>行号</th>
+            <th>MO号</th><th>工单号</th><th>整机料号</th><th>物料编码</th><th>物料名称</th><th>存储地点</th><th class="num">工单台数</th><th class="num">单台用量</th><th class="num">标准用量</th><th class="num">需求数</th><th class="num">发料数</th><th class="num">退料数</th><th class="num">待发数</th><th>发料方式</th><th>行号</th>
           </tr></thead><tbody id="tb-wo-bom"></tbody></table></div>
           <div class="pagination" id="pg-wo-bom"></div>
         </div>
@@ -84,7 +84,7 @@
             <button class="btn btn-ghost" onclick="resetWoIssueList()"><i class="fa-solid fa-eraser"></i>重置</button>
           </div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
-            <th>MO号</th><th>工单号</th><th>物料编码</th><th>物料名称</th><th>存储地点</th><th class="num">待发数量</th><th class="num">已发数量</th><th class="num">实际待发</th><th>发料状态</th><th style="width:80px">操作</th>
+            <th>MO号</th><th>工单号</th><th>整机料号</th><th>物料编码</th><th>物料名称</th><th>存储地点</th><th class="num">工单台数</th><th class="num">单台用量</th><th class="num">标准用量</th><th class="num">需求数</th><th class="num">发料数</th><th class="num">退料数</th><th class="num">待发数</th><th>发料状态</th><th style="width:80px">操作</th>
           </tr></thead><tbody id="tb-wo-issue-list"></tbody></table></div>
           <div class="pagination" id="pg-wo-issue-list"></div>
         </div>
@@ -138,7 +138,7 @@
             <button class="btn btn-ghost" onclick="resetStockBatch()"><i class="fa-solid fa-eraser"></i>重置</button>
           </div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
-            <th>物料编码</th><th>物料名称</th><th>批次号</th><th class="num">库存数量</th><th>仓库</th><th>存储地点(U9)</th><th>LPN托盘</th><th>入库时间</th><th>效期</th><th>效期状态</th>
+            <th>物料编码</th><th>物料名称</th><th>批次号</th><th class="num">库存数量</th><th>存储地点(U9)</th><th>仓库库位</th><th>LPN托盘</th><th>入库时间</th><th>效期</th><th>效期状态</th>
           </tr></thead><tbody id="tb-stock-batch"></tbody></table></div>
           <div class="pagination" id="pg-stock-batch"></div>
         </div>
@@ -321,6 +321,25 @@
             <th>部门编码</th><th>部门名称</th><th>负责人</th><th>联系电话</th><th style="width:130px">操作</th>
           </tr></thead><tbody id="tb-base-dept"></tbody></table></div>
           <div class="pagination" id="pg-base-dept"></div>
+        </div>
+      </section>
+
+      <!-- 6.5 抽样规则 -->
+      <section class="page" id="page-base-sample">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>抽检类型</label><select class="sel" id="q-sp-type"><option value="">全部</option><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+            <div class="field"><label>是否有效</label><select class="sel" id="q-sp-status"><option value="">全部</option><option value="Y">有效</option><option value="N">停用</option></select></div>
+            <div class="field"><label>批量范围</label><input class="inp" id="q-sp-kw" placeholder="起始/截止数量关键字"></div>
+            <button class="btn btn-primary" onclick="renderBaseSample()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetBaseSample()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <span class="muted" style="font-size:11px">源自 WMS 抽样方案 · 12 批量区间 × A/B/C/D</span>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th>序号</th><th class="num">起始数量</th><th class="num">截止数量</th><th class="num">抽样数量</th><th>抽检类型</th><th class="num">Re</th><th class="num">Ac</th><th>是否有效</th><th>创建人</th><th>创建时间</th><th>备注</th>
+          </tr></thead><tbody id="tb-base-sample"></tbody></table></div>
+          <div class="pagination" id="pg-base-sample"></div>
         </div>
       </section>
 

@@ -70,7 +70,6 @@ function openStockInModal() {
         <div class="form-item"><label>入库方式<em>*</em></label><select class="sel" id="m-sin-qc"><option value="direct">直接入库（免检）</option><option value="qc">待检入库（质检后放行）</option></select></div>
         <div class="form-item"><label>仓库<em>*</em></label><select class="sel" id="m-sin-wh">${whList.map(w => `<option value="${w.id}" data-name="${esc(w.name)}">${esc(w.name)}</option>`).join('')}</select></div>
         <div class="form-item"><label>入库日期</label><input class="inp" id="m-sin-date" type="date" value="${today()}"></div>
-        <div class="form-item"><label>入库人</label><input class="inp" id="m-sin-person" value="admin" placeholder="经办人"></div>
       </div>
       <div style="margin-top:18px">
         <label style="font-size:12.5px;color:var(--text-2);display:block;margin-bottom:6px">入库明细</label>
@@ -81,7 +80,7 @@ function openStockInModal() {
           <div id="m-sin-rows"></div>
           <div class="add-row"><button class="btn-link" onclick="addInRow()"><i class="fa-solid fa-plus"></i> 添加明细行</button></div>
         </div>
-        <p class="hint" style="margin-top:8px">批次号自动生成（L+YYMMDD+4位流水号）；托盘号可不填，留空自动生成（P+YYMMDD+4位流水号）；效期可不填，留空按入库日+365天默认；提交后自动写入批次库存。</p>
+        <p class="hint" style="margin-top:8px">批次号自动生成（L+YYMMDD+4位流水号）；托盘号可不填，留空自动生成（P+YYMMDD+4位流水号）；效期可不填，留空按入库日+365天默认；入库人默认为当前操作人（仓库管理员），无需填写；提交后自动写入批次库存。</p>
       </div>
     </div>
     <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveStockIn()">提交入库单</button></div>`, 'wide');
@@ -114,7 +113,7 @@ function addInRow() {
 function saveStockIn() {
   const whId = $('#m-sin-wh').value, type = $('#m-sin-type').value;
   const qcMode = $('#m-sin-qc').value;   /* direct 直接入库 / qc 待检入库 */
-  const person = $('#m-sin-person').value.trim() || 'admin';
+  const person = '仓库管理员';   // 入库人默认当前操作人，表单无需填写
   /* 采购入库必须关联供应商（来料追溯） */
   let supplierId = '', supplierName = '';
   if (type === '采购入库') {
@@ -255,7 +254,6 @@ function openStockOutModal() {
         <div class="form-item"><label>单据类型<em>*</em></label><select class="sel" id="m-sout-type" onchange="refreshOutRows()"><option>生产发料</option><option>销售出库</option></select></div>
         <div class="form-item"><label>仓库<em>*</em></label><select class="sel" id="m-sout-wh">${whList.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select></div>
         <div class="form-item"><label>出库日期</label><input class="inp" id="m-sout-date" type="date" value="${today()}"></div>
-        <div class="form-item"><label>出库人</label><input class="inp" id="m-sout-person" value="admin" placeholder="经办人"></div>
       </div>
       <div style="margin-top:18px">
         <label style="font-size:12.5px;color:var(--text-2);display:block;margin-bottom:6px">出库明细</label>
@@ -266,7 +264,7 @@ function openStockOutModal() {
           <div id="m-sout-rows"></div>
           <div class="add-row"><button class="btn-link" onclick="addOutRow()"><i class="fa-solid fa-plus"></i> 添加明细行</button></div>
         </div>
-        <p class="hint" id="m-sout-hint" style="margin-top:8px">生产发料：出库数量不能超过该批次可用量，提交即扣减库存。</p>
+        <p class="hint" id="m-sout-hint" style="margin-top:8px">生产发料：出库数量不能超过该批次可用量；出库人默认为当前操作人（仓库管理员），无需填写；提交即扣减库存。</p>
       </div>
     </div>
     <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveStockOut()">提交出库单</button></div>`, 'wide');
@@ -276,7 +274,7 @@ function refreshOutRows() {
   const type = $('#m-sout-type').value;
   $('#m-sout-hint').textContent = type === '销售出库'
     ? '销售出库：可先创建单据（暂不扣库存），单据保存后点「发货」选择批次库存及数量完成出库。'
-    : '生产发料：出库数量不能超过该批次可用量，提交即扣减库存。';
+    : '生产发料：出库数量不能超过该批次可用量；出库人默认为当前操作人（仓库管理员），无需填写；提交即扣减库存。';
   $$('#m-sout-rows .row').forEach(r => {
     const matNo = r.querySelector('.out-mat').value;
     fillOutBatch(r, matNo);   // 按当前类型刷新批次下拉（销售出库禁用）
@@ -316,7 +314,7 @@ function fillOutBatch(row, matNo) {
 }
 function saveStockOut() {
   const whId = $('#m-sout-wh').value, type = $('#m-sout-type').value;
-  const person = $('#m-sout-person').value.trim() || 'admin';
+  const person = '仓库管理员';   // 出库人默认当前操作人，表单无需填写
   const rows = $$('#m-sout-rows .row');
   const items = [], batch = DB.get('batch');
   /* 销售出库：建单不考虑库存，批次号留空待发货时再选 */
