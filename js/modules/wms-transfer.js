@@ -9,6 +9,10 @@ function renderTransfer() {
     { render: r => badge(r.status, r.status === '待调拨' ? 'b-warn' : 'b-info') },
     { key: 'date' },
     { render: r => `${esc(r.fromWhName)} <i class="fa-solid fa-arrow-right" style="font-size:10px;color:var(--text-3)"></i> ${esc(r.toWhName)}` },
+    { render: r => {
+      const b = DB.get('batch').find(x => x.id === (r.items[0] || {}).batchId);
+      return `<span title="${esc(b?.loc || '')}">${esc(whLabel(b?.loc))}</span>`;
+    } },
     { key: 'items', cls: 'num', render: r => r.items.length + ' 行' },
     { key: 'total', cls: 'num', render: r => fmt(r.items.reduce((s, i) => s + i.qty, 0)) },
     { key: 'person' },
@@ -116,8 +120,11 @@ function confirmTransfer(id) {
 function showTransferDetail(id) {
   const d = DB.get('transfer').find(x => x.id === id);
   if (!d) return;
+  const batchOf = {}; DB.get('batch').forEach(b => batchOf[b.id] = b);
   const rowsHtml = d.items.map(it => `<tr>
-    <td>${esc(it.matNo)}</td><td>${esc(it.matName)}</td><td>${esc(it.batchNo)}</td><td class="num"><b>${fmt(it.qty)}</b></td>
+    <td>${esc(it.matNo)}</td><td>${esc(it.matName)}</td><td>${esc(it.batchNo)}</td>
+    <td><span title="${esc(batchOf[it.batchId]?.loc || '')}">${esc(whLabel(batchOf[it.batchId]?.loc))}</span></td>
+    <td class="num"><b>${fmt(it.qty)}</b></td>
   </tr>`).join('');
   openModal(`
     <div class="modal-head"><h4><i class="fa-solid fa-arrow-right-arrow-left"></i>调拨单详情 · ${esc(d.no)}</h4><button class="modal-close" onclick="closeModal()">&times;</button></div>
@@ -128,7 +135,7 @@ function showTransferDetail(id) {
         <div class="form-item"><label>调拨日期</label><div style="font-size:13.5px;font-weight:600;padding-top:6px">${esc(d.date)}</div></div>
         <div class="form-item"><label>经办人</label><div style="font-size:13.5px;font-weight:600;padding-top:6px">${esc(d.person)}</div></div>
       </div>
-      <table class="tbl"><thead><tr><th>物料编码</th><th>物料名称</th><th>批次号</th><th class="num">调拨数量</th></tr></thead>
+      <table class="tbl"><thead><tr><th>物料编码</th><th>物料名称</th><th>批次号</th><th>源存储地点</th><th class="num">调拨数量</th></tr></thead>
         <tbody>${rowsHtml}</tbody></table>
     </div>
     <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">关闭</button></div>`, 'wide');

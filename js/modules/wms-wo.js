@@ -13,6 +13,7 @@ function renderWoQuery() {
   renderTbody('tb-wo-query', rows, [
     { key: 'no' }, { key: 'sku' }, { key: 'prod' }, { key: 'lineName' },
     { key: 'process', render: r => r.process ? `<span class="muted">${esc(r.process)}</span>` : '—' },
+    { key: 'storage', render: r => `<span title="${esc(r.storage || '')}">${esc(whLabel(r.storage))}</span>` },
     { key: 'qty', cls: 'num', render: r => fmt(r.qty) },
     { key: 'date' }, { key: 'bomCount', render: r => { const n = DB.get('bom').filter(b => b.woId === r.id).length; return `<span class="muted">${n} 行</span>`; } },
     { render: r => badge(r.status, r.status === '已完成' ? 'b-ok' : r.status === '发料中' ? 'b-warn' : 'b-gray') },
@@ -119,6 +120,7 @@ function renderBom() {
     { render: () => wo ? `<span class="muted">${esc(wo.no)}</span>` : '' },
     { render: () => wo ? `<span class="muted">${esc(wo.sku || '—')}</span>` : '' },
     { key: 'matNo' }, { key: 'matName' },
+    { key: 'storage', render: r => `<span title="${esc(r.storage || '')}">${esc(whLabel(r.storage))}</span>` },
     { key: 'qty', cls: 'num', render: r => fmt(r.qty) },
     { key: 'perUnit', cls: 'num', render: r => fmt(r.perUnit) },
     { key: 'way' }, { key: 'lineNo', cls: 'muted' }
@@ -138,6 +140,7 @@ function renderWoIssueList() {
     { render: r => `<span class="muted">${esc(r.woNo)}</span>` },
     { key: 'matNo' },
     { render: r => esc(nameOf[r.matNo] || r.matNo) },
+    { key: 'storage', render: r => `<span title="${esc(r.storage || '')}">${esc(whLabel(r.storage))}</span>` },
     { key: 'planQty', cls: 'num', render: r => fmt(r.planQty) },
     { key: 'shipped', cls: 'num', render: r => fmt(r.shipped) },
     { key: 'openQty', cls: 'num', render: r => `<b style="color:${r.openQty > 0 ? 'var(--warn)' : 'var(--text-3)'}">${fmt(r.openQty)}</b>` },

@@ -17,7 +17,7 @@ function renderStockBatch() {
   renderTbody('tb-stock-batch', rows, [
     { key: 'matNo' }, { key: 'matName' }, { key: 'batchNo' },
     { key: 'qty', cls: 'num', render: r => `<b>${fmt(r.qty)}</b>` },
-    { key: 'whName' }, { key: 'loc' }, { key: 'trayNo', render: r => esc(r.trayNo || '—') }, { key: 'inTime' },
+    { key: 'whName' }, { key: 'loc', render: r => `<span title="${esc(r.loc || '')}">${esc(whLabel(r.loc))}</span>` }, { key: 'trayNo', render: r => esc(r.trayNo || '—') }, { key: 'inTime' },
     { key: 'expiryDate', render: r => esc(r.expiryDate || '—') },
     { key: 'expiryDate', render: r => { const s = expiryStatus(r.expiryDate); return badge(s.t, s.cls); } }
   ], '暂无批次库存', 'stock-batch');
