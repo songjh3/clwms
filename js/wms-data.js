@@ -6,7 +6,7 @@
 const DB = {
   get(k, def = []) { try { const v = JSON.parse(localStorage.getItem('wms_' + k)); return Array.isArray(v) ? v : def; } catch { return def; } },
   set(k, v) { localStorage.setItem('wms_' + k, JSON.stringify(v)); },
-  all() { return { wo: DB.get('wo'), bom: DB.get('bom'), pick: DB.get('pick'), issue: DB.get('issue'), ret: DB.get('ret'), batch: DB.get('batch'), sin: DB.get('sin'), sout: DB.get('sout'), wh: DB.get('wh'), line: DB.get('line'), mat: DB.get('mat'), dept: DB.get('dept'), supplier: DB.get('supplier'), stocktake: DB.get('stocktake'), transfer: DB.get('transfer'), log: DB.get('log'), locations: DB.get('locations'), qcTask: DB.get('qcTask'), locateTask: DB.get('locateTask'), factory: DB.get('factory') }; }
+  all() { return { wo: DB.get('wo'), bom: DB.get('bom'), pick: DB.get('pick'), issue: DB.get('issue'), ret: DB.get('ret'), batch: DB.get('batch'), sin: DB.get('sin'), sout: DB.get('sout'), wh: DB.get('wh'), line: DB.get('line'), mat: DB.get('mat'), dept: DB.get('dept'), supplier: DB.get('supplier'), stocktake: DB.get('stocktake'), transfer: DB.get('transfer'), log: DB.get('log'), locations: DB.get('locations'), qcTask: DB.get('qcTask'), locateTask: DB.get('locateTask'), factory: DB.get('factory'), iqcTask: DB.get('iqcTask') }; }
 };
 
 /* ================= U9 存储地点（子库）显示 ================= */
@@ -4841,6 +4841,13 @@ function seed() {
   DB.set('factory', [
     { id: uid('FT'), no: 'FC20261213-01', woNo: 'GLZZ26101025', matNo: 'M00003', matName: '演示物料C', batchNo: 'L001088136', whName: DB.get('wh')[0].name, whId: DB.get('wh')[0].id, qty: 50, reason: '检验不合格，出厂放行', status: '待放行', person: '仓库管理员', date: today(), printFlag: false, printTime: '' }
   ]);
+  /* 来料检验 IQC：由 IQC 质检记录（RAW_IQC，100 条）生成检验任务清单 */
+  const iqcInspectors = ['张检验', '王检验', '李检验', '赵检验'];
+  const iqcTask = RAW_IQC.map(([company, def03, sku, descr, drawing, processCode, definition04, receiveqty, checkresult, receiptkey, qccode], i) => {
+    const result = checkresult === '合格' ? '合格' : '不合格';
+    return { id: uid('IQ'), taskNo: `IQC-20261213-${String(i + 1).padStart(3, '0')}`, materialCode: sku, materialName: descr, supplierName: def03, deliveryNoteNo: drawing, lineNumber: String(i + 1).padStart(2, '0'), batchNo: receiptkey, lotSize: Number(receiveqty), status: '已完成', result, disposition: '', inspector: iqcInspectors[i % iqcInspectors.length], inspectDate: '2026-12-02', sampleSize: 1 + (i % 4), reportStatus: 'submitted', reportFlag: true };
+  });
+  DB.set('iqcTask', iqcTask);
   /* 盘点/调拨：初始为空 */
   DB.set('stocktake', []); DB.set('transfer', []);
   /* 操作日志：由入库/出库/发料单据推导 */

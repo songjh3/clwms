@@ -48,6 +48,9 @@ const MENUS = [
     { id: 'locate-task', name: '上架任务', icon: 'fa-layer-group' },
     { id: 'factory', name: '出厂单', icon: 'fa-print' }
   ]},
+  { group: '质量检验', icon: 'fa-shield-alt', pages: [
+    { id: 'iqc-task', name: '来料检验 IQC', icon: 'fa-clipboard-check' }
+  ]},
   { group: '出库管理', icon: 'fa-truck-fast', pages: [
     { id: 'stock-out', name: '出库单', icon: 'fa-truck-fast' }
   ]},
@@ -99,7 +102,8 @@ const RENDER = {
   'log': () => renderLog(),
   'qc-task': () => renderQcTask(),
   'locate-task': () => renderLocateTask(),
-  'factory': () => renderFactory()
+  'factory': () => renderFactory(),
+  'iqc-task': () => renderIqcTask()
 };
 
 function go(pageId) {
