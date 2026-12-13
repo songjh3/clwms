@@ -62,6 +62,7 @@ const MENUS = [
     { id: 'base-supplier', name: '供应商信息', icon: 'fa-truck' },
     { id: 'base-dept', name: '部门信息', icon: 'fa-sitemap' },
     { id: 'base-sample', name: '抽样规则', icon: 'fa-clipboard-check' },
+    { id: 'base-detection', name: '检测模板', icon: 'fa-clipboard-check' },
     { id: 'base-location', name: '库位信息', icon: 'fa-layer-group' },
     { id: 'log', name: '操作日志', icon: 'fa-clock-rotate-left' }
   ]}
@@ -97,6 +98,7 @@ const RENDER = {
   'base-supplier': () => renderBaseSupplier(),
   'base-dept': () => renderBaseDept(),
   'base-sample': () => renderBaseSample(),
+  'base-detection': () => renderDetection(),
   'base-location': () => renderBaseLocation(),
   'stocktake': () => renderStocktake(),
   'transfer': () => renderTransfer(),

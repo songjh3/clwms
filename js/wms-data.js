@@ -6,7 +6,7 @@
 const DB = {
   get(k, def = []) { try { const v = JSON.parse(localStorage.getItem('wms_' + k)); return Array.isArray(v) ? v : def; } catch { return def; } },
   set(k, v) { localStorage.setItem('wms_' + k, JSON.stringify(v)); },
-  all() { return { wo: DB.get('wo'), bom: DB.get('bom'), pick: DB.get('pick'), issue: DB.get('issue'), ret: DB.get('ret'), batch: DB.get('batch'), sin: DB.get('sin'), sout: DB.get('sout'), wh: DB.get('wh'), line: DB.get('line'), mat: DB.get('mat'), dept: DB.get('dept'), supplier: DB.get('supplier'), stocktake: DB.get('stocktake'), transfer: DB.get('transfer'), log: DB.get('log'), locations: DB.get('locations'), qcTask: DB.get('qcTask'), locateTask: DB.get('locateTask'), factory: DB.get('factory'), iqcTask: DB.get('iqcTask'), allot: DB.get('allot') }; }
+  all() { return { wo: DB.get('wo'), bom: DB.get('bom'), pick: DB.get('pick'), issue: DB.get('issue'), ret: DB.get('ret'), batch: DB.get('batch'), sin: DB.get('sin'), sout: DB.get('sout'), wh: DB.get('wh'), line: DB.get('line'), mat: DB.get('mat'), dept: DB.get('dept'), supplier: DB.get('supplier'), stocktake: DB.get('stocktake'), transfer: DB.get('transfer'), log: DB.get('log'), locations: DB.get('locations'), qcTask: DB.get('qcTask'), locateTask: DB.get('locateTask'), factory: DB.get('factory'), iqcTask: DB.get('iqcTask'), allot: DB.get('allot'), iqcTemplate: DB.get('iqcTemplate'), iqcTemplateDetail: DB.get('iqcTemplateDetail') }; }
 };
 
 /* ================= U9 存储地点（子库）显示 ================= */
@@ -4913,6 +4913,34 @@ function seed() {
     };
   });
   DB.set('allot', allot);
+  /* IQC 检测模板：按 IQCDetectionList / IQCDetectionDetailList 接口字段结构 seed 示例数据（接口数据端点本环境不可用，按返回 schema 构造） */
+  /* 检测模板列表字段：sku(料号) / skutype(货品分类 1A2B) / descr(说明) / process_code(规格) / drawing_no(图号) / addwho / adddate / editwho / editdate */
+  const RAW_IQC_TEMPLATE = [
+    ['301100100000114', '1', '整机外观与结构检查标准', 'STD-100-301', 'JSD5BMC48_QL-Y', '101011梁健强', '2026-12-13'],
+    ['301200200200256', '1', '比例阀外观与标志结构检查', 'STD-101-256', 'JSLQLS7D16_02_01', '017241黄柳容', '2026-12-13'],
+    ['301300200300031', '2', '热镀锌钢板标志结构检查标准', 'STD-102-31', 'JSQ16WY18_02-2', 'admin', '2026-12-12'],
+    ['301200900000090', '2', '丝印外观与功能安全性检查', 'STD-103-90', 'JSD8F42Y14W_01_ZS', '017241黄柳容', '2026-12-12'],
+    ['301200900000115', '3', '零件尺寸检查标准', 'STD-104-115', 'JSD10F42Y14W_01_ZS', '101011梁健强', '2026-12-12'],
+    ['301203790', '3', '自攻螺钉尺寸与功能试验', 'STD-105-790', 'JSG12ST29_02_01', 'admin', '2026-12-11'],
+    ['30130100102266', '4', '整机功能安全性检查', 'STD-106-2266', 'JSD10LDM12_01-1', '017241黄柳容', '2026-12-11'],
+    ['2050703041', '1', '温控器外观与标志结构检查', 'STD-107-3041', '—', '101011梁健强', '2026-12-11'],
+  ];
+  const iqcTemplate = RAW_IQC_TEMPLATE.map(([sku, skutype, descr, process_code, drawing_no, addwho, adddate], i) => {
+    return { id: uid('TP'), sku, skutype: Number(skutype), descr, process_code, drawing_no, addwho, adddate, editwho: '—', editdate: '' };
+  });
+  DB.set('iqcTemplate', iqcTemplate);
+  /* 检测明细字段：serialkey / testid / sku / detectiontype(1外观2标志结构3尺寸检查4功能安全性5试验6组装) / detectionline / demand / detectiondesc / result / recordnumber / definition01 / tolerance01 / tolerance02 */
+  const RAW_IQC_TEMPLATE_DETAIL = [
+    ['301100100000114', '1', '1', '外观整体', '外观无明显划痕、变形，标志清晰', '合格', 2, '外观', '0', '0', 'TPD1'],
+    ['301100100000114', '2', '1', '标志结构', '标志印刷完整、无错位', '合格', 2, '标志结构', '0', '0', 'TPD2'],
+    ['301200200200256', '3', '1', '尺寸检查', '关键尺寸在公差范围内', '合格', 5, '尺寸检查', '±0.1', '±0.1', 'TPD3'],
+    ['301200200200256', '4', '2', '功能安全性', '功能测试通过', '合格', 3, '功能安全性', '—', '—', 'TPD4'],
+    ['301200900000090', '6', '1', '组装检查', '各组件装配到位', '合格', 4, '组装', '0', '0', 'TPD5'],
+  ];
+  const iqcTemplateDetail = RAW_IQC_TEMPLATE_DETAIL.map(([sku, detectiontype, detectionline, demand, detectiondesc, result, recordnumber, definition01, tolerance01, tolerance02, testid], i) => {
+    return { id: uid('TPD'), sku, detectiontype: Number(detectiontype), detectionline, demand, detectiondesc, result, recordnumber: Number(recordnumber), definition01, tolerance01, tolerance02, testid };
+  });
+  DB.set('iqcTemplateDetail', iqcTemplateDetail);
   /* 盘点/调拨：初始为空 */
   DB.set('stocktake', []); DB.set('transfer', []);
   /* 操作日志：由入库/出库/发料单据推导 */
