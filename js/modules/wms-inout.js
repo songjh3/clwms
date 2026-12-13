@@ -19,7 +19,7 @@ function renderStockIn() {
     { render: r => badge(r.status, r.status === '待检' ? 'b-warn' : r.status === '已退货' ? 'b-danger' : 'b-ok') }, { key: 'person' },
     { render: r => `<button class="btn-link" onclick="showDetail('sin','${r.id}')">详情</button>${r.status === '待检' ? ` <button class="btn-link" onclick="openQcModal('${r.id}')"><i class="fa-solid fa-magnifying-glass-chart"></i> 质检</button>` : ''}` }
   ], '暂无入库单', 'stock-in');
-  $('#cnt-stock-in').textContent = `共 ${rows.length} 条入库单`;
+  safeCnt('cnt-stock-in', `共 ${rows.length} 条入库单`);
 }
 function resetStockIn() { ['#q-in-no', '#q-in-mat', '#q-in-date'].forEach(s => $(s).value = ''); $('#q-in-type').value = ''; renderStockIn(); }
 
@@ -240,7 +240,7 @@ function renderStockOut() {
     { render: r => badge(r.status, r.status === '待发货' ? 'b-warn' : 'b-info') }, { key: 'person' },
     { render: r => `<button class="btn-link" onclick="showDetail('sout','${r.id}')">详情</button>${r.status === '待发货' ? ` <button class="btn-link" onclick="shipOutbound('${r.id}')"><i class="fa-solid fa-paper-plane"></i> 发货</button>` : ''}` }
   ], '暂无出库单', 'stock-out');
-  $('#cnt-stock-out').textContent = `共 ${rows.length} 条出库单`;
+  safeCnt('cnt-stock-out', `共 ${rows.length} 条出库单`);
 }
 function resetStockOut() { ['#q-out-no', '#q-out-mat', '#q-out-date'].forEach(s => $(s).value = ''); $('#q-out-type').value = ''; renderStockOut(); }
 

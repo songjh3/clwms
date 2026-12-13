@@ -268,7 +268,31 @@ function changePageSize(pageId, size) {
   PAGINATION[pageId].page = 1;
   (RENDER[pageId] || (() => {}))();
 }
-const badge = (t, cls) => `<span class="badge ${cls}"><i class="fa-solid fa-circle"></i>${esc(t)}</span>`;
+const badge = (t, cls) => `<span class="badge ${cls}"><i class="fa-solid fa-circle" aria-hidden="true"></i>${esc(t)}</span>`;
+
+/* ================= 无障碍增强 ================= */
+/* 计数写入安全包装：table-foot 移除后元素可能不存在，避免空引用报错 */
+function safeCnt(id, txt) {
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+  const el = document.getElementById(id);
+  if (el) el.textContent = txt;
+}
+/* 图标静音：FA 图标对读屏器隐藏，避免朗读字体名噪音 */
+function markIcons(root) { (root || document).querySelectorAll('i.fa-solid').forEach(i => { if (!i.getAttribute('aria-hidden')) i.setAttribute('aria-hidden', 'true'); }); }
+/* label 关联：工具栏 label 自动绑定相邻输入框 id（WCAG 1.3.1） */
+function linkLabels(root) {
+  (root || document).querySelectorAll('.field').forEach(f => {
+    const l = f.querySelector('label'), inp = f.querySelector('input,select');
+    if (l && inp && !l.getAttribute('for') && inp.id) l.setAttribute('for', inp.id);
+  });
+}
+markIcons(); linkLabels();
+/* 动态渲染的内容（表格/弹窗/菜单）同样应用以上增强 */
+if (typeof MutationObserver !== 'undefined') {
+  new MutationObserver(msgs => {
+    msgs.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { markIcons(n); linkLabels(n); } }));
+  }).observe(document.body, { childList: true, subtree: true });
+}
 
 /* ================= 弹窗组件 ================= */
 function openModal(html, wide) {

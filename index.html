@@ -52,7 +52,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>工单号</th><th>产品名称</th><th>产线</th><th>计划数量</th><th>计划日期</th><th>BOM行数</th><th>状态</th><th style="width:130px">操作</th>
           </tr></thead><tbody id="tb-wo-query"></tbody></table></div>
-          <div class="table-foot"><span id="cnt-wo-query"></span><span>数据存储：localStorage</span></div>
           <div class="pagination" id="pg-wo-query"></div>
         </div>
       </section>
@@ -85,7 +84,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>MO号</th><th>工单号</th><th>物料编码</th><th>物料名称</th><th class="num">待发数量</th><th class="num">已发数量</th><th class="num">实际待发</th><th>发料状态</th><th style="width:80px">操作</th>
           </tr></thead><tbody id="tb-wo-issue-list"></tbody></table></div>
-          <div class="table-foot"><span id="cnt-wo-issue-list"></span><span>源自 工单发料清单种子.xlsx</span></div>
           <div class="pagination" id="pg-wo-issue-list"></div>
         </div>
       </section>
@@ -105,7 +103,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>发料单号</th><th>MO号</th><th>工单号</th><th>物料编码</th><th>物料名称</th><th class="num">发料数量</th><th>关联出库单号</th><th>库存堆板码</th><th>发料日期</th><th>发料人</th>
           </tr></thead><tbody id="tb-issue-detail"></tbody></table></div>
-          <div class="table-foot"><span id="cnt-issue-detail"></span></div>
           <div class="pagination" id="pg-issue-detail"></div>
         </div>
       </section>
@@ -124,7 +121,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>退料单号</th><th>入库单号</th><th>工单号</th><th>物料编码</th><th>物料名称</th><th class="num">已发数量</th><th class="num">本次退料</th><th class="num">剩余可退</th><th>退料日期</th><th>退料人</th><th>备注</th>
           </tr></thead><tbody id="tb-wo-return"></tbody></table></div>
-          <div class="table-foot"><span id="cnt-wo-return"></span></div>
           <div class="pagination" id="pg-wo-return"></div>
         </div>
       </section>
@@ -142,7 +138,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>物料编码</th><th>物料名称</th><th>批次号</th><th class="num">库存数量</th><th>仓库</th><th>库位</th><th>LPN托盘</th><th>入库时间</th><th>效期</th><th>效期状态</th>
           </tr></thead><tbody id="tb-stock-batch"></tbody></table></div>
-          <div class="table-foot"><span id="cnt-stock-batch"></span></div>
           <div class="pagination" id="pg-stock-batch"></div>
         </div>
       </section>
@@ -160,7 +155,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>物料编码</th><th>物料名称</th><th>规格</th><th>单位</th><th class="num">库存总量</th><th>批次数</th><th>涉及仓库</th><th class="num">安全库存</th><th>库存状态</th>
           </tr></thead><tbody id="tb-stock-summary"></tbody></table></div>
-          <div class="table-foot"><span id="cnt-stock-summary"></span></div>
           <div class="pagination" id="pg-stock-summary"></div>
         </div>
       </section>
@@ -178,7 +172,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>盘点单号</th><th>盘点类型</th><th>盘点日期</th><th>盘点人</th><th>盘点项数</th><th class="num">差异合计</th><th>状态</th><th style="width:130px">操作</th>
           </tr></thead><tbody id="tb-stocktake"></tbody></table></div>
-          <div class="table-foot"><span id="cnt-stocktake"></span><span>全盘/抽盘/循环盘点 → 实盘录入 → 差异调账</span></div>
           <div class="pagination" id="pg-stocktake"></div>
         </div>
       </section>
@@ -199,7 +192,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>入库单号</th><th>单据类型</th><th>供应商</th><th>入库日期</th><th>仓库</th><th>明细行数</th><th class="num">总数量</th><th>单据状态</th><th>入库人</th><th style="width:120px">操作</th>
           </tr></thead><tbody id="tb-stock-in"></tbody></table></div>
-          <div class="table-foot"><span id="cnt-stock-in"></span></div>
           <div class="pagination" id="pg-stock-in"></div>
         </div>
       </section>
@@ -220,7 +212,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>出库单号</th><th>单据类型</th><th>出库日期</th><th>仓库</th><th>明细行数</th><th class="num">总数量</th><th>单据状态</th><th>出库人</th><th style="width:90px">操作</th>
           </tr></thead><tbody id="tb-stock-out"></tbody></table></div>
-          <div class="table-foot"><span id="cnt-stock-out"></span></div>
           <div class="pagination" id="pg-stock-out"></div>
         </div>
       </section>
@@ -238,7 +229,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>调拨单号</th><th>状态</th><th>调拨日期</th><th>源仓库 → 目标仓库</th><th>明细行数</th><th class="num">总数量</th><th>经办人</th><th style="width:130px">操作</th>
           </tr></thead><tbody id="tb-transfer"></tbody></table></div>
-          <div class="table-foot"><span id="cnt-transfer"></span><span>源仓批次 → 目标仓批次，确认后源仓扣减、目标仓增加</span></div>
           <div class="pagination" id="pg-transfer"></div>
         </div>
       </section>
@@ -292,7 +282,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>物料编码</th><th>物料名称</th><th>规格</th><th>单位</th><th>物料类型</th><th class="num">安全库存</th><th style="width:130px">操作</th>
           </tr></thead><tbody id="tb-base-mat"></tbody></table></div>
-          <div class="table-foot"><span id="cnt-base-mat"></span><span>源自 MES 库存 SKU 种子数据</span></div>
           <div class="pagination" id="pg-base-mat"></div>
         </div>
       </section>
@@ -311,7 +300,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>供应商编码</th><th>供应商名称</th><th>联系人</th><th>联系电话</th><th>供应类型</th><th>状态</th><th style="width:130px">操作</th>
           </tr></thead><tbody id="tb-base-supplier"></tbody></table></div>
-          <div class="table-foot"><span id="cnt-base-supplier"></span><span>采购入库必须关联供应商，用于来料追溯与供应商绩效</span></div>
           <div class="pagination" id="pg-base-supplier"></div>
         </div>
       </section>
@@ -330,7 +318,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>部门编码</th><th>部门名称</th><th>负责人</th><th>联系电话</th><th style="width:130px">操作</th>
           </tr></thead><tbody id="tb-base-dept"></tbody></table></div>
-          <div class="table-foot"><span>源自工单引用部门编码（DEPARTMENT_CODE）</span></div>
           <div class="pagination" id="pg-base-dept"></div>
         </div>
       </section>
@@ -349,7 +336,6 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
             <th>操作时间</th><th>操作类型</th><th>单号</th><th>操作详情</th><th>操作人</th>
           </tr></thead><tbody id="tb-log"></tbody></table></div>
-          <div class="table-foot"><span id="cnt-log"></span><span>关键操作自动留痕：入库/出库/调拨/盘点/重置</span></div>
           <div class="pagination" id="pg-log"></div>
         </div>
       </section>
@@ -362,7 +348,7 @@
 
 <!-- 弹窗 & Toast -->
 <div class="mask" id="mask"><div class="modal" id="modal"></div></div>
-<div class="toast" id="toast"><i class="fa-solid fa-circle-check ok"></i><span id="toastMsg"></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><i class="fa-solid fa-circle-check ok" aria-hidden="true"></i><span id="toastMsg"></span></div>
 
 <script src="js/wms-data.js"></script>
 <script src="js/modules/wms-dashboard.js"></script>

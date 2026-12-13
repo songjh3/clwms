@@ -14,7 +14,7 @@ function renderTransfer() {
     { key: 'person' },
     { render: r => `<button class="btn-link" onclick="showTransferDetail('${r.id}')">详情</button>${r.status === '待调拨' ? ` <button class="btn-link" onclick="confirmTransfer('${r.id}')"><i class="fa-solid fa-check"></i> 确认调拨</button>` : ''}` }
   ], '暂无调拨单', 'transfer');
-  $('#cnt-transfer').textContent = `共 ${rows.length} 条调拨单`;
+  safeCnt('cnt-transfer', `共 ${rows.length} 条调拨单`);
 }
 
 /* 新增调拨单 */

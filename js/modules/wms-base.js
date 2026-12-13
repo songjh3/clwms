@@ -101,7 +101,7 @@ function renderBaseMat() {
     { key: 'safetyStock', cls: 'num', render: r => fmt(r.safetyStock || 0) },
     { render: r => `<button class="btn-link" onclick="openMatModal('${r.id}')">编辑</button> <button class="btn-link danger" onclick="delMat('${r.id}')">删除</button>` }
   ], '暂无物料数据', 'base-mat');
-  $('#cnt-base-mat').textContent = `共 ${rows.length} 个物料`;
+  safeCnt('cnt-base-mat', `共 ${rows.length} 个物料`);
 }
 function resetBaseMat() { ['#q-mat-no', '#q-mat-name'].forEach(s => $(s).value = ''); $('#q-mat-type').value = ''; renderBaseMat(); }
 function openMatModal(id) {
@@ -151,7 +151,7 @@ function renderBaseSupplier() {
     { render: r => badge(r.status, r.status === '合作中' ? 'b-ok' : 'b-gray') },
     { render: r => `<button class="btn-link" onclick="openSupplierModal('${r.id}')">编辑</button> <button class="btn-link danger" onclick="delSupplier('${r.id}')">删除</button>` }
   ], '暂无供应商数据', 'base-supplier');
-  $('#cnt-base-supplier').textContent = `共 ${rows.length} 个供应商`;
+  safeCnt('cnt-base-supplier', `共 ${rows.length} 个供应商`);
 }
 function resetBaseSupplier() { ['#q-sp-code', '#q-sp-name'].forEach(s => $(s).value = ''); renderBaseSupplier(); }
 

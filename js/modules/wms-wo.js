@@ -15,7 +15,7 @@ function renderWoQuery() {
     { render: r => badge(r.status, r.status === '已完成' ? 'b-ok' : r.status === '发料中' ? 'b-warn' : 'b-gray') },
     { render: r => `<button class="btn-link" onclick="go('wo-bom');$('#q-bom-mono').value='${esc(r.no)}';renderBom()">BOM</button>` }
   ], '暂无工单数据', 'wo-query');
-  $('#cnt-wo-query').textContent = `共 ${rows.length} 条记录`;
+  safeCnt('cnt-wo-query', `共 ${rows.length} 条记录`);
 }
 function resetWoQuery() { ['#q-wo-no', '#q-wo-prod'].forEach(s => $(s).value = ''); $('#q-wo-line').value = ''; $('#q-wo-status').value = ''; renderWoQuery(); }
 /* 新增工单弹窗（含BOM行编辑） */

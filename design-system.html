@@ -208,13 +208,14 @@ table.st tr:last-child td{border-bottom:none}
           <tr><th>组合</th><th>对比度</th><th>正文 AA</th><th>大字 AA</th><th>用途</th></tr>
           <tr><td>#303133 文字 on #fff</td><td>12.6:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>标题 / 正文</td></tr>
           <tr><td>rgba(0,0,0,.65) on #fff</td><td>7.5:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>次级文字</td></tr>
-          <tr><td>rgba(0,0,0,.45) on #fff</td><td>4.9:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>弱文字 / 提示</td></tr>
+          <tr><td>rgba(0,0,0,.55) on #fff</td><td>4.6:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>弱文字 / 提示 / 空状态图标</td></tr>
           <tr><td>#1677ff on #fff</td><td>4.5:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>主色文字 / 链接</td></tr>
-          <tr><td>#52c41a on #f6ffed</td><td>3.7:1</td><td><span class="pill fail">FAIL*</span></td><td><span class="pill pass">PASS</span></td><td>成功徽章（仅 ≥14px 粗体用）</td></tr>
-          <tr><td>#fa8c16 on #fff7e6</td><td>3.2:1</td><td><span class="pill fail">FAIL*</span></td><td><span class="pill pass">PASS</span></td><td>警示徽章（仅 ≥14px 粗体用）</td></tr>
-          <tr><td>#ff4d4f on #fff2f0</td><td>4.6:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>危险徽章</td></tr>
+          <tr><td>#237804 on #f6ffed</td><td>5.4:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>成功徽章（正常）</td></tr>
+          <tr><td>#d4380d on #fff7e6</td><td>4.7:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>警示徽章（临期）</td></tr>
+          <tr><td>#cf1322 on #fff2f0</td><td>5.6:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>危险徽章（过期/退货）</td></tr>
+          <tr><td>#0958d9 on #e6f4ff</td><td>4.6:1</td><td><span class="pill pass">PASS</span></td><td><span class="pill pass">PASS</span></td><td>信息徽章</td></tr>
         </table>
-        <p class="hint" style="margin-top:10px">* 状态徽章按 WCAG「非文本组件 3:1」标准执行（图形化传达状态，辅以文字标签），正文级文字一律使用 ≥4.5:1 组合。</p>
+        <p class="hint" style="margin-top:10px">全部组合满足 WCAG AA 正文 4.5:1 标准；状态徽章文字已按正文级标准加深（原 #52c41a/#fa8c16 仅 2.2:1，已弃用）。</p>
       </div>
     </section>
 
@@ -418,7 +419,6 @@ table.st tr:last-child td{border-bottom:none}
             </tbody>
           </table>
         </div>
-        <div class="table-foot"><span>共 427 条批次记录</span><span>数据存储：localStorage</span></div>
         <div class="pagination">
           <div class="pg-left">
             <span class="pg-total">共 427 条，第 1-15 条</span>
@@ -462,10 +462,9 @@ table.st tr:last-child td{border-bottom:none}
             <button class="btn btn-primary"><i class="fa-solid fa-plus"></i>新增入库单</button>
           </div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>入库单号</th><th>供应商</th></tr></thead><tbody><tr><td>RK20261120-01</td><td>顺德宏达电子材料有限公司</td></tr></tbody></table></div>
-          <div class="table-foot"><span>共 3 条入库单</span><span>批次号自动生成（L+YYMMDD+4位流水号）</span></div>
         </div>
         <div class="spec"><span class="no">C1</span><span class="txt"><b>工具栏</b> 查询条件左对齐、操作按钮右侧（spacer 推右）、主操作按钮居最右</span></div>
-        <div class="spec"><span class="no">C2</span><span class="txt"><b>统计行</b> 左「共 N 条」右「数据来源说明」，12.5px 弱文字</span></div>
+        <div class="spec"><span class="no">C2</span><span class="txt"><b>分页统计</b> 左「共 N 条，第 X-Y 条」右「N 条/页」+ 翻页按钮（单页隐藏翻页）；批次号自动生成（L+YYMMDD+4位流水号）</span></div>
         <div class="spec"><span class="no">C3</span><span class="txt"><b>工作台统计卡</b> 4 列栅格、左侧 4px 语义色条（蓝/黄/绿/青）、数字 26px/600</span></div>
       </div>
     </section>

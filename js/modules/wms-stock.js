@@ -21,7 +21,7 @@ function renderStockBatch() {
     { key: 'expiryDate', render: r => esc(r.expiryDate || '—') },
     { key: 'expiryDate', render: r => { const s = expiryStatus(r.expiryDate); return badge(s.t, s.cls); } }
   ], '暂无批次库存', 'stock-batch');
-  $('#cnt-stock-batch').textContent = `共 ${rows.length} 条批次记录`;
+  safeCnt('cnt-stock-batch', `共 ${rows.length} 条批次记录`);
 }
 function resetStockBatch() { ['#q-bt-mat', '#q-bt-batch'].forEach(s => $(s).value = ''); $('#q-bt-wh').value = ''; renderStockBatch(); }
 
@@ -54,7 +54,7 @@ function renderStockSummary() {
         return badge(gap < 0 ? `低于安全线 ${fmt(Math.abs(gap))}` : '正常', gap < 0 ? 'b-danger' : 'b-ok');
       } }
   ], '暂无库存数据', 'stock-summary');
-  $('#cnt-stock-summary').textContent = `共 ${rows.length} 个物料`;
+  safeCnt('cnt-stock-summary', `共 ${rows.length} 个物料`);
 }
 function resetStockSummary() { $('#q-sm-mat').value = ''; renderStockSummary(); }
 

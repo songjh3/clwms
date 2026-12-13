@@ -13,7 +13,7 @@ function renderStocktake() {
     { render: r => badge(r.status, 'b-ok') },
     { render: r => `<button class="btn-link" onclick="showStocktakeDetail('${r.id}')">详情</button>${r.status === '待盘点' ? ` <button class="btn-link" onclick="openStocktakeCount('${r.id}')"><i class="fa-solid fa-pen"></i> 盘点</button>` : ''}` }
   ], '暂无盘点单', 'stocktake');
-  $('#cnt-stocktake').textContent = `共 ${rows.length} 条盘点单`;
+  safeCnt('cnt-stocktake', `共 ${rows.length} 条盘点单`);
 }
 
 /* 新增盘点单 */

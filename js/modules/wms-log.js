@@ -14,7 +14,7 @@ function renderLog() {
     { key: 'detail' },
     { key: 'person' }
   ], '暂无操作日志', 'log');
-  $('#cnt-log').textContent = `共 ${rows.length} 条日志`;
+  safeCnt('cnt-log', `共 ${rows.length} 条日志`);
 }
 function resetLog() { $('#q-log-action').value = ''; $('#q-log-kw').value = ''; renderLog(); }
 
