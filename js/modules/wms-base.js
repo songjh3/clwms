@@ -268,3 +268,50 @@ function resetBaseSample() {
   renderBaseSample();
 }
 
+/* ================= 6.6 库位信息（基础数据：库存编码/库位类型/库位区域） ================= */
+function renderBaseLocation() {
+  const code = $('#q-loc-code').value.trim(), type = $('#q-loc-type').value, kw = $('#q-loc-kw').value.trim();
+  const rows = DB.get('locations').filter(l =>
+    (!code || l.code.includes(code)) && (!type || l.type === type) && (!kw || (l.code + l.type + l.region).includes(kw)));
+  renderTbody('tb-base-location', rows, [
+    { key: 'code' },
+    { render: r => badge(r.type, r.type === '库区' ? 'b-info' : 'b-warn') },
+    { key: 'region' },
+    { render: r => `<button class="btn-link" onclick="openLocationModal('${r.id}')">编辑</button> <button class="btn-link danger" onclick="delLocation('${r.id}')">删除</button>` }
+  ], '暂无库位数据', 'base-location');
+  safeCnt('cnt-base-location', `共 ${rows.length} 个库位`);
+}
+function resetBaseLocation() {
+  ['#q-loc-code', '#q-loc-type', '#q-loc-kw'].forEach(s => $(s).value = '');
+  renderBaseLocation();
+}
+function openLocationModal(id) {
+  const l = id ? DB.get('locations').find(x => x.id === id) : null;
+  const typeOpts = l ? `<option value="${esc(l.type)}" selected>${esc(l.type)}</option>`
+    : `<option value="收货暂存库位">收货暂存库位</option><option value="存储库位" selected="selected">存储库位</option><option value="拣货暂存库位">拣货暂存库位</option><option value="库区">库区</option>`;
+  openModal(`
+    <div class="modal-head"><h4><i class="fa-solid ${l ? 'fa-pen-to-square' : 'fa-plus-circle'}"></i>${l ? '编辑库位' : '新增库位'}</h4><button class="modal-close" onclick="closeModal()">&times;</button></div>` +
+    `<div class="modal-body"><div class="form-grid">
+      <div class="form-item full"><label><span class="muted">库存编码 <em>*</em></span></label><input class="inp" id="m-loc-code" value="${l ? esc(l.code) : ''}" placeholder="如 LK1001"></div>
+      <div class="form-item"><label><span class="muted">库位类型</span></label><select class="sel" id="m-loc-type">${typeOpts}</select></div>
+      <div class="form-item"><label><span class="muted">库位区域说明</span></label><input class="inp" id="m-loc-region" value="${l ? esc(l.region) : ''}" placeholder="如 收货暂存区 STAGE"></div>
+    </div></div>` +
+    `<div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="saveLocation('${id || ''}')">保存</button></div>`);
+  if (l) $('#m-loc-type').value = l.type;
+}
+function saveLocation(id) {
+  const code = $('#m-loc-code').value.trim(), type = $('#m-loc-type').value, region = $('#m-loc-region').value.trim();
+  if (!code) { toast('请填写库存编码', false); return; }
+  let loc = DB.get('locations');
+  if (loc.some(l => l.code === code && l.id !== id)) { toast('库位编码已存在', false); return; }
+  if (id) loc = loc.map(l => l.id === id ? { ...l, type, region } : l);
+  else loc.push({ id: uid('LK'), code, type, region });
+  DB.set('locations', loc);
+  closeModal(); renderBaseLocation(); toast(id ? '库位已更新' : '库位已新增');
+}
+function delLocation(id) {
+  if (!confirm('确定删除该库位？已有单据引用的库位删除后需同步调整。')) return;
+  DB.set('locations', DB.get('locations').filter(l => l.id !== id));
+  renderBaseLocation(); toast('库位已删除');
+}
+

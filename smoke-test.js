@@ -46,6 +46,7 @@ const files = [
   'js/modules/wms-inout.js',
   'js/modules/wms-base.js',
   'js/modules/wms-stocktake.js',
+  'js/modules/wms-qc.js',
   'js/modules/wms-transfer.js',
   'js/modules/wms-log.js',
   'js/wms-app.js',
@@ -72,6 +73,10 @@ assert(DB.get('stocktake').length === 0 && DB.get('transfer').length === 0, '盘
 assert(DB.get('supplier').length === 12, `seed 供应商 ${DB.get('supplier').length} 个（含 IQC 接口补充）`);
 assert(DB.get('supplier').some(s => s.code === '02.0017' && s.name === '广东万和热能科技有限公司'), 'IQC 接口供应商已补充（02.0017）');
 assert(DB.get('mat').some(m => m.no === '301238014' && m.name === '进气连接管组件'), 'IQC 接口物料已补充（301238014）');
+/* 新业务数据种子：库位 + 待检/上架任务 + 出厂单（演示） */
+assert(DB.get('locations').length >= 6, `seed 库位 ${DB.get('locations').length} 个`);
+assert(DB.get('qcTask').length >= 2 && DB.get('locateTask').length >= 1, 'seed 待检任务/上架任务演示数据存在');
+assert(DB.get('factory').length >= 1 && DB.get('factory')[0].status === '待放行', 'seed 出厂单演示数据（待放行）存在');
 const buyIn = DB.get('sin').filter(s => s.type === '采购入库');
 assert(buyIn.length === 2 && buyIn.every(s => s.supplierName), '采购入库单全部挂供应商');
 assert(DB.get('sin').filter(s => s.type === '退料入库').every(s => !s.supplierName), '退料入库不挂供应商');
@@ -87,6 +92,10 @@ sandbox.renderTransfer();
 sandbox.renderLog();
 sandbox.renderBaseMat();
 sandbox.renderBaseSupplier();
+sandbox.renderBaseLocation();
+sandbox.renderQcTask();
+sandbox.renderLocateTask();
+sandbox.renderFactory();
 console.log('PASS: 全部渲染函数执行无异常');
 
 /* 效期状态计算 */

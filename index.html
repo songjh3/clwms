@@ -198,6 +198,66 @@
         </div>
       </section>
 
+      <!-- 4.2 待检任务（非免检收货完成待检；合格→上架任务，不合格→出厂单放行） -->
+      <section class="page" id="page-qc-task">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>质检单号</label><input class="inp" id="q-qc-no" placeholder="如 RK20261213-01"></div>
+            <div class="field"><label>物料编码</label><input class="inp" id="q-qc-mat" placeholder="物料编码"></div>
+            <div class="field"><label>状态</label><select class="sel" id="q-qc-status"><option value="">全部</option><option value="待检">待检</option><option value="合格">合格</option><option value="不合格">不合格</option></select></div>
+            <button class="btn btn-primary" onclick="renderQcTask()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetQcTask()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="openQcTaskModal()"><i class="fa-solid fa-plus"></i>新增待检任务</button>
+            <span class="hint">非免检物料收货完成默认暂存 STAGE 库位（LK1001）；检验合格自动生成上架任务，检验不合格生成出厂单可打印放行</span>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th style="width:160px">质检单号</th><th style="width:150px">入库单号</th><th style="width:110px">单据类型</th><th style="width:140px">物料编码</th><th style="width:140px">物料名称</th><th style="width:110px">批次号</th><th class="num" style="width:90px">数量</th><th style="width:90px">状态</th><th style="width:130px">上架目标库位</th><th style="width:200px">质检备注</th><th style="width:160px">创建时间</th><th style="width:220px">操作</th>
+          </tr></thead><tbody id="tb-qc-task"></tbody></table></div>
+          <div class="pagination" id="pg-qc-task"></div>
+        </div>
+      </section>
+
+      <!-- 4.3 上架任务（批量勾选指定上架 / 单行指定目标库位上架） -->
+      <section class="page" id="page-locate-task">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label for="q-lt-mat">物料编码</label><input class="inp" id="q-lt-mat" placeholder="物料编码"></div>
+            <div class="field"><label for="q-lt-matname">物料名称</label><input class="inp" id="q-lt-matname" placeholder="物料名称"></div>
+            <div class="field"><label for="q-lt-batch">批次号</label><input class="inp" id="q-lt-batch" placeholder="批次号"></div>
+            <div class="field"><label for="q-lt-status">状态</label><select class="sel" id="q-lt-status"><option value="">全部</option><option value="待上架">待上架</option><option value="已上架">已上架</option></select></div>
+            <button class="btn btn-primary" onclick="renderLocateTask()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetLocateTask()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <span class="muted" style="font-size:11px">可勾选多行批量上架，或单行指定目标库位上架</span>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th style="width:44px"><input type="checkbox" id="lt-sel-all" onchange="toggleLocateAll()"></th>
+            <th style="width:140px">物料编码</th><th style="width:140px">物料名称</th><th style="width:110px">批次号</th><th style="width:120px">来源库位</th><th style="width:130px">目标库位</th><th class="num" style="width:80px">数量</th><th style="width:90px">状态</th><th style="width:240px">操作</th>
+          </tr></thead><tbody id="tb-locate-task"></tbody></table></div>
+          <div class="pagination" id="pg-locate-task"></div>
+        </div>
+      </section>
+
+      <!-- 4.4 出厂单（不合格物料出厂放行，可打印放行） -->
+      <section class="page" id="page-factory">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label for="q-fc-no">单号</label><input class="inp" id="q-fc-no" placeholder="如 FC20261213-01"></div>
+            <div class="field"><label for="q-fc-mat">物料编码</label><input class="inp" id="q-fc-mat" placeholder="物料编码"></div>
+            <div class="field"><label for="q-fc-status">状态</label><select class="sel" id="q-fc-status"><option value="">全部</option><option value="待放行">待放行</option><option value="已放行">已放行</option></select></div>
+            <button class="btn btn-primary" onclick="renderFactory()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetFactory()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <span class="muted" style="font-size:11px">不合格物料出厂放行用；点击「打印放行」标记打印并转为已放行</span>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th style="width:150px">单号</th><th style="width:130px">关联工单号</th><th style="width:140px">物料编码</th><th style="width:140px">物料名称</th><th style="width:110px">批次号</th><th style="width:120px">仓库</th><th class="num" style="width:90px">数量</th><th style="width:220px">出厂原因</th><th style="width:90px">状态</th><th style="width:110px">经办人</th><th style="width:110px">日期</th><th style="width:130px">操作</th>
+          </tr></thead><tbody id="tb-factory"></tbody></table></div>
+          <div class="pagination" id="pg-factory"></div>
+        </div>
+      </section>
+
       <!-- 5.1 出库单 -->
       <section class="page" id="page-stock-out">
         <div class="card">
@@ -343,6 +403,25 @@
         </div>
       </section>
 
+      <!-- 6.6 库位信息 -->
+      <section class="page" id="page-base-location">
+        <div class="card">
+          <div class="toolbar">
+            <div class="field"><label>库存编码</label><input class="inp" id="q-loc-code" placeholder="如 LK1001"></div>
+            <div class="field"><label>库位类型</label><select class="sel" id="q-loc-type"><option value="">全部</option><option value="收货暂存库位">收货暂存库位</option><option value="存储库位">存储库位</option><option value="拣货暂存库位">拣货暂存库位</option><option value="库区">库区</option></select></div>
+            <div class="field"><label>库位说明</label><input class="inp" id="q-loc-kw" placeholder="关键字"></div>
+            <button class="btn btn-primary" onclick="renderBaseLocation()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetBaseLocation()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <span class="muted" style="font-size:11px">库位类型：收货暂存库位/存储库位/拣货暂存库位/库区；收货暂存库位对应 STAGE，作为待检物料默认暂存库位</span>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th style="width:140px">库存编码</th><th style="width:160px">库位类型</th><th style="width:360px">库位区域说明</th><th style="width:180px">操作</th>
+          </tr></thead><tbody id="tb-base-location"></tbody></table></div>
+          <div class="pagination" id="pg-base-location"></div>
+        </div>
+      </section>
+
       <!-- 7.1 操作日志 -->
       <section class="page" id="page-log">
         <div class="card">
@@ -379,6 +458,7 @@
 <script src="js/modules/wms-inout.js"></script>
 <script src="js/modules/wms-base.js"></script>
 <script src="js/modules/wms-stocktake.js"></script>
+<script src="js/modules/wms-qc.js"></script>
 <script src="js/modules/wms-transfer.js"></script>
 <script src="js/modules/wms-log.js"></script>
 <script src="js/wms-app.js"></script>

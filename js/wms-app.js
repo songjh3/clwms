@@ -43,7 +43,10 @@ const MENUS = [
     { id: 'transfer', name: '调拨单', icon: 'fa-arrow-right-arrow-left' }
   ]},
   { group: '入库管理', icon: 'fa-inbox', pages: [
-    { id: 'stock-in', name: '入库单', icon: 'fa-box-open' }
+    { id: 'stock-in', name: '入库单', icon: 'fa-box-open' },
+    { id: 'qc-task', name: '待检任务', icon: 'fa-clipboard-check' },
+    { id: 'locate-task', name: '上架任务', icon: 'fa-layer-group' },
+    { id: 'factory', name: '出厂单', icon: 'fa-print' }
   ]},
   { group: '出库管理', icon: 'fa-truck-fast', pages: [
     { id: 'stock-out', name: '出库单', icon: 'fa-truck-fast' }
@@ -55,6 +58,7 @@ const MENUS = [
     { id: 'base-supplier', name: '供应商信息', icon: 'fa-truck' },
     { id: 'base-dept', name: '部门信息', icon: 'fa-sitemap' },
     { id: 'base-sample', name: '抽样规则', icon: 'fa-clipboard-check' },
+    { id: 'base-location', name: '库位信息', icon: 'fa-layer-group' },
     { id: 'log', name: '操作日志', icon: 'fa-clock-rotate-left' }
   ]}
 ];
@@ -89,9 +93,13 @@ const RENDER = {
   'base-supplier': () => renderBaseSupplier(),
   'base-dept': () => renderBaseDept(),
   'base-sample': () => renderBaseSample(),
+  'base-location': () => renderBaseLocation(),
   'stocktake': () => renderStocktake(),
   'transfer': () => renderTransfer(),
-  'log': () => renderLog()
+  'log': () => renderLog(),
+  'qc-task': () => renderQcTask(),
+  'locate-task': () => renderLocateTask(),
+  'factory': () => renderFactory()
 };
 
 function go(pageId) {
