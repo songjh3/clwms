@@ -152,7 +152,7 @@ table.st tr:last-child td{border-bottom:none}
       <p class="desc">材料仓是高频操作、数据密集的系统。视觉设计服务于「快速扫描、准确录入」，而非炫技。</p>
       <div class="principles">
         <div class="principle"><i class="fa-solid fa-clone"></i><b>一致性优先</b><p>同一操作在全系统只有一种视觉表达：按钮只有 primary/ghost/danger 三型，状态只有五类徽章。任何页面不得自创样式。</p></div>
-        <div class="principle"><i class="fa-solid fa-chart-column"></i><b>数据密度</b><p>表格是全系统主角：13px 字号、12px 16px 内边距、行高紧凑。桌面端一屏承载 15 条批次记录（分页默认）。</p></div>
+        <div class="principle"><i class="fa-solid fa-chart-column"></i><b>数据密度</b><p>表格是全系统主角：11px 字号、8px 12px 内边距、行高约 32px。桌面端一屏承载 15 条批次记录（分页默认）。</p></div>
         <div class="principle"><i class="fa-solid fa-eye-low-vision"></i><b>状态可扫描</b><p>红=危险（过期/低于安全线/退货）、黄=警示（临期/待检/待发货）、绿=正常、蓝=信息。颜色+徽章双通道传达，色盲友好。</p></div>
         <div class="principle"><i class="fa-solid fa-gauge-high"></i><b>克制的视觉</b><p>无渐变滥用、无重阴影、无动画炫技。动效仅保留 150~250ms 的状态过渡（hover/弹层/淡入）。</p></div>
         <div class="principle"><i class="fa-solid fa-universal-access"></i><b>无障碍内建</b><p>正文对比度 ≥ 4.5:1，大字 ≥ 3:1；全部交互元素有可见焦点圈；键盘可达；触控目标 ≥ 32px。</p></div>
@@ -223,7 +223,7 @@ table.st tr:last-child td{border-bottom:none}
     <!-- 字体排版 -->
     <section class="gs-sec" id="type">
       <h2><i class="fa-solid fa-text-height"></i>字体排版</h2>
-      <p class="desc">系统字体栈（跟随平台渲染，中英文混排无跳变）；字号阶梯 12/13/14/15/16/26，字重 400/500/600/700。表格内容统一 13px。</p>
+      <p class="desc">系统字体栈（跟随平台渲染，中英文混排无跳变）；字号阶梯 10/11/12/13.5/14/26，字重 400/500/600/700。表格内容统一 11px。</p>
       <div class="gs-card">
         <div class="type-row"><div class="demo" style="font-size:26px;font-weight:600">427 批次</div><div class="meta">26/600 · 统计卡数字 tabular-nums</div></div>
         <div class="type-row"><div class="demo" style="font-size:16px;font-weight:600">经营工作台</div><div class="meta">16/600 · 页面标题 h2</div></div>
@@ -251,7 +251,7 @@ table.st tr:last-child td{border-bottom:none}
         </div>
         <div class="spec"><span class="no">S1</span><span class="txt"><b>页面内容区</b> padding: 16px 20px 40px</span></div>
         <div class="spec"><span class="no">S2</span><span class="txt"><b>卡片内边距</b> 14px 16px（头部/工具栏），20px 24px（弹窗正文）</span></div>
-        <div class="spec"><span class="no">S3</span><span class="txt"><b>表格单元格</b> padding: 12px 16px，行高约 40px</span></div>
+        <div class="spec"><span class="no">S3</span><span class="txt"><b>表格单元格</b> padding: 8px 12px，行高约 32px</span></div>
         <div class="spec"><span class="no">S4</span><span class="txt"><b>工具栏元素间距</b> gap: 10px；表单栅格列间距 16px</span></div>
         <div class="spec"><span class="no">S5</span><span class="txt"><b>分页区</b> 左右布局：左侧「共 N 条」，右侧「X 条/页」+ 翻页按钮；单页时隐藏翻页按钮，仅保留总数与每页条数</span></div>
       </div>
@@ -311,7 +311,7 @@ table.st tr:last-child td{border-bottom:none}
     <!-- 按钮 -->
     <section class="gs-sec" id="c-button">
       <h2><i class="fa-solid fa-square-check"></i>按钮 Button</h2>
-      <p class="desc">全系统只有三种实底按钮 + 链接按钮。高度默认 32px，小尺寸 26px。禁止按钮文字过长（≤8 汉字）。</p>
+      <p class="desc">全系统只有三种实底按钮 + 链接按钮。高度默认 30px，小尺寸 24px。禁止按钮文字过长（≤8 汉字）。</p>
       <div class="gs-card">
         <table class="st">
           <tr><th>变体</th><th>默认</th><th>悬停</th><th>按下</th><th>禁用</th><th>使用场景</th></tr>
@@ -350,7 +350,7 @@ table.st tr:last-child td{border-bottom:none}
         </table>
         <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           <button class="btn btn-primary btn-sm"><i class="fa-solid fa-check"></i>小尺寸 26px</button>
-          <span class="hint">btn-sm：高度 26px、字号 12px，用于表格工具栏等紧凑场景</span>
+          <span class="hint">btn-sm：高度 24px、字号 11px，用于表格工具栏等紧凑场景</span>
         </div>
       </div>
     </section>
@@ -439,8 +439,8 @@ table.st tr:last-child td{border-bottom:none}
         </div>
         <table class="st" style="margin-top:16px">
           <tr><th>元素</th><th>规格</th></tr>
-          <tr><td>表头 th</td><td>背景 #fafafa · 13px/600 · padding 12px 16px · 下边框 #f0f0f0</td></tr>
-          <tr><td>单元格 td</td><td>13px/400 · padding 12px 16px · 行高约 40px · 下边框 #f0f0f0（末行去除）</td></tr>
+          <tr><td>表头 th</td><td>背景 #fafafa · 11px/600 · padding 8px 12px · 下边框 #f0f0f0 · sticky 吸顶</td></tr>
+          <tr><td>单元格 td</td><td>11px/400 · padding 8px 12px · 行高约 32px · 下边框 #f0f0f0（末行去除）</td></tr>
           <tr><td>行悬停</td><td>背景 #fafafa · transition 150ms</td></tr>
           <tr><td>数字列</td><td class="num">右对齐 + tabular-nums，重要数字用 <b>加粗</b></td></tr>
           <tr><td>空状态</td><td>居中 46px 留白 · 30px 浅灰图标 + 文案</td></tr>
