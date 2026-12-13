@@ -104,21 +104,29 @@ assert(st.t === '已过期' && st.cls === 'b-danger', '效期状态：已过期'
 const st2 = sandbox.expiryStatus('2099-01-01');
 assert(st2.t === '正常', '效期状态：正常');
 
-/* 调拨流程：创建 → 确认 */
+/* 调拨流程：创建（存储地点调拨）→ 确认 → 回传失败 → 重传 */
 const batch0 = DB.get('batch');
-const wh = DB.get('wh');
 const before = batch0.find(b => b.qty > 0);
-sandbox.openTransferModal = null; // 弹窗函数依赖 DOM，跳过；直接构造数据验证 confirmTransfer 逻辑
-const tf = [{ id: 'TF1', no: 'DB-TEST', fromWhId: wh[0].id, fromWhName: wh[0].name, toWhId: 'WH99', toWhName: '测试仓', status: '待调拨', person: 'test', date: '2026-12-12', items: [{ batchId: before.id, matNo: before.matNo, matName: before.matName, batchNo: before.batchNo, qty: 5 }] }];
+sandbox.openTransferModal = null; // 弹窗函数依赖 DOM，跳过；直接构造数据验证 confirmTransfer/重传逻辑
+const fromLoc = before.storage, toLoc = 'X9999';
+const fname = sandbox.strongholdMap()[fromLoc] || fromLoc;
+const tf = [{ id: 'TF1', no: 'DB-TEST', fromLoc, fromLocName: fromLoc + ' ' + fname, toLoc, toLocName: 'X9999 测试存储地点', status: '待回传', person: 'test', date: '2026-12-12', items: [{ batchId: before.id, matNo: before.matNo, matName: before.matName, batchNo: before.batchNo, qty: 5 }] }];
 DB.set('transfer', tf);
 sandbox.confirmTransfer('TF1');
 const after = DB.get('batch');
 const src = after.find(b => b.id === before.id);
-const dst = after.find(b => b.matNo === before.matNo && b.batchNo === before.batchNo && b.whId === 'WH99');
+const dst = after.find(b => b.matNo === before.matNo && b.batchNo === before.batchNo && b.storage === toLoc);
 assert(src && src.qty === before.qty - 5, `调拨后源仓扣减：${before.qty} → ${src.qty}`);
-assert(dst && dst.qty === 5, `调拨后目标仓新增批次 qty=5`);
+assert(dst && dst.qty === 5, `调拨后目标存储地点新增批次 qty=5`);
 assert(DB.get('transfer').find(t => t.id === 'TF1').status === '已调拨', '调拨单状态 → 已调拨');
+assert(DB.get('transfer').find(t => t.id === 'TF1').fromLoc === fromLoc, '调拨单原存储地点 = 源批次存储地点');
 assert(DB.get('log').some(l => l.action === '调拨'), '调拨操作已写入日志');
+/* 回传失败 → 重传：状态恢复待回传 */
+const tf2 = { id: 'TF2', no: 'DB-TEST', fromLoc, fromLocName: fromLoc + ' ' + fname, toLoc, toLocName: 'X9999 测试存储地点', status: '回传失败', person: 'test', date: '2026-12-12', items: [{ batchId: before.id, matNo: before.matNo, matName: before.matName, batchNo: before.batchNo, qty: 5 }] };
+DB.set('transfer', [...DB.get('transfer'), tf2]);
+sandbox.retryTransfer('TF2');
+assert(DB.get('transfer').find(t => t.id === 'TF2').status === '待回传', '回传失败 → 重传状态恢复为待回传');
+assert(DB.get('log').some(l => l.action === '调拨回传'), '重传操作已写入日志');
 
 /* 盘点流程：stub $$('.st-actual') 返回实盘输入框（值 = 账面 + 3） */
 const _qsaAll = document.querySelectorAll.bind(document);
