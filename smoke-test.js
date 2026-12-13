@@ -84,7 +84,7 @@ assert(DB.get('iqcTask').length >= 100 && DB.get('iqcTask').every(t => t.status 
 assert(DB.get('allot').length >= 30, `seed 调拨单（AllotLjcList schema）${DB.get('allot').length} 条`);
 assert(DB.get('allot').every(a => ['0', '1', '2'].includes(String(a.status)) && a.statusdesc === (a.status === 0 ? '未推送' : a.status === 1 ? '成功' : '失败')), 'seed 调拨单 status/statusdesc 匹配接口 schema');
 assert(DB.get('allot').every(a => a.fromLoc && a.toLoc && typeof a.qty === 'number' && a.allotdate), 'seed 调拨单含 fromLoc/toLoc/qty/allotdate 字段');
-assert(DB.get('iqcTemplate').length >= 6, `seed 检测模板 ${DB.get('iqcTemplate').length} 个`);
+assert(DB.get('iqcTemplate').length >= 20, `seed 检测模板 ${DB.get('iqcTemplate').length} 个（接口 IQCDetectionList schema）`);
 assert(DB.get('iqcTemplate').every(t => ['1', '2', '3', '4'].includes(String(t.skutype)) && t.descr && t.drawing_no), 'seed 检测模板含 skutype/descr/drawing_no 字段');
 assert(DB.get('iqcTemplateDetail').length >= 5 && DB.get('iqcTemplateDetail').every(d => typeof d.detectiontype === 'number' && d.demand && d.detectiondesc), 'seed 检测明细（按 sku）字段齐全');
 const buyIn = DB.get('sin').filter(s => s.type === '采购入库');
