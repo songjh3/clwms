@@ -339,6 +339,51 @@
         </div>
       </section>
 
+      <!-- 5.3 调拨单表单（复刻 ERP AllotLjcList 接口返回的调拨单表单页面：表单 + 30 天调拨单列表） -->
+      <section class="page" id="page-allot-form">
+        <div class="card" style="margin-bottom:0">
+          <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+            <span style="font-size:17px;font-weight:700;color:var(--text)">调拨单表单</span>
+            <span style="font-size:12.5px;color:var(--text-3)">复刻 ERP AllotLjcList 接口：表单 + 30 天调拨单列表（新增/编辑/删除/查看明细）</span>
+          </div>
+          <div class="toolbar">
+            <div class="field"><label>料号</label><input class="inp" id="q-af-no" placeholder="调拨单号/外部单号/外部行号/料号"></div>
+            <div class="field"><label>调拨日期</label><input class="inp" type="date" id="q-af-date-s" placeholder="开始日期"></div>
+            <div class="field"><label>至</label><input class="inp" type="date" id="q-af-date-e" placeholder="结束日期"></div>
+            <div class="field"><label>调出仓库</label><select class="sel" id="q-af-from"><option value="">全部</option></select></div>
+            <div class="field"><label>调入仓库</label><select class="sel" id="q-af-to"><option value="">全部</option></select></div>
+            <div class="field"><label>读取状态</label><select class="sel" id="q-af-status"><option value="">全部</option><option value="0">未推送</option><option value="1">成功</option><option value="2">失败</option></select></div>
+            <button class="btn btn-primary" onclick="renderAllotForm()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
+            <button class="btn btn-ghost" onclick="resetAllotForm()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="openAllotModal()"><i class="fa-solid fa-plus"></i>新增调拨单</button>
+          </div>
+          <div class="hint" style="margin-bottom:10px;font-size:12px;color:var(--text-2)">30 天调拨单数据：读取状态（未推送/成功/失败）、调出仓库→调入仓库（U9 存储地点）、数量、品号/型号/单位、调拨日期等；支持新增、编辑、删除、查看明细。</div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr>
+            <th style="width:160px">调拨单号</th>
+            <th style="width:140px">外部单号</th>
+            <th style="width:100px">外部行号</th>
+            <th style="width:130px">料号</th>
+            <th style="width:95px">读取状态</th>
+            <th style="width:90px">品号</th>
+            <th style="width:90px">型号</th>
+            <th style="width:90px">单位</th>
+            <th class="num" style="width:90px">数量</th>
+            <th style="width:170px">调出仓库 → 调入仓库</th>
+            <th style="width:120px">调拨日期</th>
+            <th style="width:130px">创建时间</th>
+            <th style="width:110px">创建人</th>
+            <th style="width:160px">操作</th>
+          </tr></thead><tbody id="tb-allot"></tbody></table></div>
+          <div class="pagination" id="pg-allot"></div>
+          <div class="toolbar" style="margin-top:14px">
+            <div class="field"><label>勾选后</label><span class="hint" style="margin-left:6px">批量删除选中调拨单</span></div>
+            <div class="spacer"></div>
+            <button class="btn btn-danger" onclick="batchDeleteAllot()"><i class="fa-solid fa-trash-can"></i>批量删除</button>
+          </div>
+        </div>
+      </section>
+
       <!-- 6.1 仓库信息 -->
       <section class="page" id="page-base-wh">
         <div class="card">
@@ -505,6 +550,7 @@
 <script src="js/modules/wms-qc.js"></script>
 <script src="js/modules/wms-transfer.js"></script>
 <script src="js/modules/wms-iqc.js"></script>
+<script src="js/modules/wms-allot.js"></script>
 <script src="js/modules/wms-log.js"></script>
 <script src="js/wms-app.js"></script>
 </body>

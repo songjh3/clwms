@@ -40,7 +40,8 @@ const MENUS = [
     { id: 'stocktake', name: '盘点管理', icon: 'fa-clipboard-check' }
   ]},
   { group: '调拨管理', icon: 'fa-right-left', pages: [
-    { id: 'transfer', name: '调拨单', icon: 'fa-arrow-right-arrow-left' }
+    { id: 'transfer', name: '调拨单', icon: 'fa-arrow-right-arrow-left' },
+    { id: 'allot-form', name: '调拨单表单', icon: 'fa-folder-open' }
   ]},
   { group: '入库管理', icon: 'fa-inbox', pages: [
     { id: 'stock-in', name: '入库单', icon: 'fa-box-open' },
@@ -99,6 +100,7 @@ const RENDER = {
   'base-location': () => renderBaseLocation(),
   'stocktake': () => renderStocktake(),
   'transfer': () => renderTransfer(),
+  'allot-form': () => renderAllotForm(),
   'log': () => renderLog(),
   'qc-task': () => renderQcTask(),
   'locate-task': () => renderLocateTask(),

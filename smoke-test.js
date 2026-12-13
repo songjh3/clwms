@@ -49,6 +49,7 @@ const files = [
   'js/modules/wms-qc.js',
   'js/modules/wms-transfer.js',
   'js/modules/wms-iqc.js',
+  'js/modules/wms-allot.js',
   'js/modules/wms-log.js',
   'js/wms-app.js',
 ];
@@ -79,6 +80,9 @@ assert(DB.get('locations').length >= 6, `seed 库位 ${DB.get('locations').lengt
 assert(DB.get('qcTask').length >= 2 && DB.get('locateTask').length >= 1, 'seed 待检任务/上架任务演示数据存在');
 assert(DB.get('factory').length >= 1 && DB.get('factory')[0].status === '待放行', 'seed 出厂单演示数据（待放行）存在');
 assert(DB.get('iqcTask').length >= 100 && DB.get('iqcTask').every(t => t.status === '已完成' && t.reportStatus === 'submitted'), 'seed 来料检验 IQC 任务 100 条（已完成/已提交报告）存在');
+assert(DB.get('allot').length >= 30, `seed 调拨单（AllotLjcList schema）${DB.get('allot').length} 条`);
+assert(DB.get('allot').every(a => ['0', '1', '2'].includes(String(a.status)) && a.statusdesc === (a.status === 0 ? '未推送' : a.status === 1 ? '成功' : '失败')), 'seed 调拨单 status/statusdesc 匹配接口 schema');
+assert(DB.get('allot').every(a => a.fromLoc && a.toLoc && typeof a.qty === 'number' && a.allotdate), 'seed 调拨单含 fromLoc/toLoc/qty/allotdate 字段');
 const buyIn = DB.get('sin').filter(s => s.type === '采购入库');
 assert(buyIn.length === 2 && buyIn.every(s => s.supplierName), '采购入库单全部挂供应商');
 assert(DB.get('sin').filter(s => s.type === '退料入库').every(s => !s.supplierName), '退料入库不挂供应商');
@@ -99,6 +103,7 @@ sandbox.renderQcTask();
 sandbox.renderLocateTask();
 sandbox.renderFactory();
 sandbox.renderIqcTask();
+sandbox.renderAllotForm();
 console.log('PASS: 全部渲染函数执行无异常');
 
 /* 效期状态计算 */
