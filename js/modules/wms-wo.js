@@ -4,20 +4,21 @@
 /* ================= 1.1 工单查询 ================= */
 function renderWoQuery() {
   const no = $('#q-wo-no').value.trim(), prod = $('#q-wo-prod').value.trim();
+  const sku = $('#q-wo-sku').value.trim();
   const lineId = $('#q-wo-line').value, status = $('#q-wo-status').value;
   const all = DB.get('wo');
   const rows = all.filter(w =>
-    (!no || w.no.includes(no)) && (!prod || w.prod.includes(prod)) &&
+    (!no || w.no.includes(no)) && (!prod || w.prod.includes(prod)) && (!sku || w.sku.includes(sku)) &&
     (!lineId || w.lineId === lineId) && (!status || w.status === status));
   renderTbody('tb-wo-query', rows, [
-    { key: 'no' }, { key: 'prod' }, { key: 'lineName' }, { key: 'qty', cls: 'num', render: r => fmt(r.qty) },
+    { key: 'no' }, { key: 'sku' }, { key: 'prod' }, { key: 'lineName' }, { key: 'qty', cls: 'num', render: r => fmt(r.qty) },
     { key: 'date' }, { key: 'bomCount', render: r => { const n = DB.get('bom').filter(b => b.woId === r.id).length; return `<span class="muted">${n} 行</span>`; } },
     { render: r => badge(r.status, r.status === '已完成' ? 'b-ok' : r.status === '发料中' ? 'b-warn' : 'b-gray') },
     { render: r => `<button class="btn-link" onclick="go('wo-bom');$('#q-bom-mono').value='${esc(r.no)}';renderBom()">BOM</button>` }
   ], '暂无工单数据', 'wo-query');
   safeCnt('cnt-wo-query', `共 ${rows.length} 条记录`);
 }
-function resetWoQuery() { ['#q-wo-no', '#q-wo-prod'].forEach(s => $(s).value = ''); $('#q-wo-line').value = ''; $('#q-wo-status').value = ''; renderWoQuery(); }
+function resetWoQuery() { ['#q-wo-no', '#q-wo-prod', '#q-wo-sku'].forEach(s => $(s).value = ''); $('#q-wo-line').value = ''; $('#q-wo-status').value = ''; renderWoQuery(); }
 /* 新增工单弹窗（含BOM行编辑） */
 function openWoModal() {
   const lines = DB.get('line');
@@ -26,6 +27,7 @@ function openWoModal() {
     <div class="modal-body">
       <div class="form-grid">
         <div class="form-item"><label>工单号<em>*</em></label><input class="inp" id="m-wo-no" placeholder="如 WO20261104（留空自动生成）"></div>
+        <div class="form-item"><label>整机料号</label><input class="inp" id="m-wo-sku" placeholder="如 301100100000114（可选）"></div>
         <div class="form-item"><label>产品名称<em>*</em></label><select class="sel" id="m-wo-prod">${RAW_PRODUCTS.map(([n, t]) => `<option value="${esc(n)}">${esc(n)}（${t}）</option>`).join('')}</select></div>
         <div class="form-item"><label>产线<em>*</em></label><select class="sel" id="m-wo-line">${lines.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select></div>
         <div class="form-item"><label>计划数量<em>*</em></label><input class="inp" id="m-wo-qty" type="number" min="1" placeholder="计划生产数量"></div>
@@ -79,6 +81,7 @@ function addBomRow(data = {}) {
 }
 function saveWo() {
   const no = $('#m-wo-no').value.trim(), prod = $('#m-wo-prod').value.trim();
+  const sku = $('#m-wo-sku').value.trim();
   const lineId = $('#m-wo-line').value, qty = Number($('#m-wo-qty').value);
   if (!prod || !qty) { toast('请填写产品名称与计划数量', false); return; }
   const line = DB.get('line').find(l => l.id === lineId);
@@ -86,7 +89,7 @@ function saveWo() {
   const dup = no ? wo.find(w => w.no === no) : null;
   if (dup) { toast('工单号已存在', false); return; }
   const id = uid('WO');
-  wo.push({ id, no: no || uid('WO').replace('WO', 'WO'), prod, lineId, lineName: line.name, qty, date: $('#m-wo-date').value || today(), status: $('#m-wo-status').value });
+  wo.push({ id, no: no || uid('WO').replace('WO', 'WO'), sku, prod, lineId, lineName: line.name, qty, date: $('#m-wo-date').value || today(), status: $('#m-wo-status').value });
   DB.set('wo', wo);
   const bom = DB.get('bom');
   const pick = DB.get('pick');
@@ -104,19 +107,20 @@ function saveWo() {
   closeModal(); renderWoQuery(); toast('工单保存成功');
 }
 
-/* ================= 1.2 工单BOM（输入 MO号/工单号 查询） ================= */
+/* ================= 1.2 工单BOM（输入 MO号/工单号 或 整机料号 查询） ================= */
 function renderBom() {
-  const mono = $('#q-bom-mono').value.trim();
-  const wo = DB.get('wo').find(w => w.no.includes(mono));
+  const mono = $('#q-bom-mono').value.trim(), skuQ = $('#q-bom-sku').value.trim();
+  const wo = DB.get('wo').find(w => w.no.includes(mono) || (skuQ && w.sku.includes(skuQ)));
   const rows = wo ? DB.get('bom').filter(b => b.woId === wo.id) : [];
   renderTbody('tb-wo-bom', rows, [
     { render: () => wo ? `<b>${esc(wo.no)}</b>` : '' },
     { render: () => wo ? `<span class="muted">${esc(wo.no)}</span>` : '' },
+    { render: () => wo ? `<span class="muted">${esc(wo.sku || '—')}</span>` : '' },
     { key: 'matNo' }, { key: 'matName' },
     { key: 'qty', cls: 'num', render: r => fmt(r.qty) },
     { key: 'perUnit', cls: 'num', render: r => fmt(r.perUnit) },
     { key: 'way' }, { key: 'lineNo', cls: 'muted' }
-  ], wo ? '该工单暂无 BOM 物料行' : '未找到该 MO号/工单号，请检查输入', 'wo-bom');
+  ], wo ? '该工单暂无 BOM 物料行' : (mono || skuQ ? '未找到该工单，请检查 MO号/工单号/整机料号' : '请输入 MO号/工单号 或 整机料号查询'), 'wo-bom');
 }
 
 /* ================= 1.3 工单发料清单（源自种子 Excel：MO号/工单号/料号 查询 + 明细弹窗） ================= */

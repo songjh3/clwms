@@ -41,6 +41,7 @@
         <div class="card">
           <div class="toolbar">
             <div class="field"><label>工单号</label><input class="inp" id="q-wo-no" placeholder="如 WO20261101"></div>
+            <div class="field"><label>整机料号</label><input class="inp" id="q-wo-sku" placeholder="如 301100100000114"></div>
             <div class="field"><label>产品名称</label><input class="inp" id="q-wo-prod" placeholder="产品关键字"></div>
             <div class="field"><label>产线</label><select class="sel" id="q-wo-line"><option value="">全部</option></select></div>
             <div class="field"><label>状态</label><select class="sel" id="q-wo-status"><option value="">全部</option><option>未发料</option><option>发料中</option><option>已完成</option></select></div>
@@ -50,7 +51,7 @@
             <button class="btn btn-primary" onclick="openWoModal()"><i class="fa-solid fa-plus"></i>新增工单</button>
           </div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
-            <th>工单号</th><th>产品名称</th><th>产线</th><th>计划数量</th><th>计划日期</th><th>BOM行数</th><th>状态</th><th style="width:130px">操作</th>
+            <th>工单号</th><th>整机料号</th><th>产品名称</th><th>产线</th><th>计划数量</th><th>计划日期</th><th>BOM行数</th><th>状态</th><th style="width:130px">操作</th>
           </tr></thead><tbody id="tb-wo-query"></tbody></table></div>
           <div class="pagination" id="pg-wo-query"></div>
         </div>
@@ -61,12 +62,13 @@
         <div class="card">
           <div class="toolbar">
             <div class="field"><label>MO号 / 工单号</label><input class="inp" id="q-bom-mono" placeholder="如 GLZZ26101025" style="width:200px"></div>
+            <div class="field"><label>整机料号</label><input class="inp" id="q-bom-sku" placeholder="如 301100100000114"></div>
             <button class="btn btn-primary" onclick="renderBom()"><i class="fa-solid fa-magnifying-glass"></i>查询</button>
-            <button class="btn btn-ghost" onclick="document.getElementById('q-bom-mono').value='';renderBom()"><i class="fa-solid fa-eraser"></i>重置</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('q-bom-mono').value='';document.getElementById('q-bom-sku').value='';renderBom()"><i class="fa-solid fa-eraser"></i>重置</button>
             <span class="hint">输入 MO 号或工单号查询该工单的 BOM 物料行</span>
           </div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr>
-            <th>MO号</th><th>工单号</th><th>物料编码</th><th>物料名称</th><th class="num">计划用量(工单总量)</th><th class="num">单台用量</th><th>发料方式</th><th>行号</th>
+            <th>MO号</th><th>工单号</th><th>整机料号</th><th>物料编码</th><th>物料名称</th><th class="num">计划用量(工单总量)</th><th class="num">单台用量</th><th>发料方式</th><th>行号</th>
           </tr></thead><tbody id="tb-wo-bom"></tbody></table></div>
           <div class="pagination" id="pg-wo-bom"></div>
         </div>
